@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this repo is
+
+Study/reference material for the **Claude Certified Architect — Foundations** exam. The code exists to *demonstrate and document* Anthropic SDK patterns, not to ship a product. Comments explain *why* a pattern exists (and which anti-patterns the exam uses as distractors) — that explanatory density is the point of the code, so preserve it when editing.
+
+## Commands
+
+```bash
+npm install
+npm run typecheck        # tsc --noEmit — the only check in the repo (no tests, no linter)
+npm run d1:loop          # and d1:coordinator, d1:subagents, d1:workflows,
+                         # d1:hooks, d1:decomposition, d1:sessions
+```
+
+No build step (`noEmit: true`); everything runs directly under `tsx`.
+
+## Structure and conventions for adding material
+
+`src/Domain<N>_<Topic>/` holds one numbered file per exam task statement (`01-agentic-loop.ts` = task 1.1, and so on), plus shared `config.ts` / `tools.ts` / `run.ts` / `index.ts`. When adding a task statement or a domain, keep all four of these in sync: the file, its `npm run d<N>:<name>` script, its README layout row, and the `index.ts` re-export.
+
+Every example file follows the same shape, and new ones should too:
+
+- A banner comment naming the task statement, its "Knowledge tested" / "Skills tested" lines from the exam guide, any anti-patterns the exam uses as distractors, and the `npm run` command.
+- Exported building blocks, so pieces can be imported from a scratch file.
+- A `main()` demo registered via `runIfMain(import.meta.url, main)` from `run.ts` — the guard is what keeps importing a module from firing an API call as a side effect.
+- For Messages-API examples, `skipWithoutApiKey(...)` at the top of `main()` so a missing key prints a notice instead of throwing. Prefer demos that are deterministic and offline where the material allows it (hook decisions, prompt construction, pure heuristics) — they double as a smoke test.
+
+TypeScript: ESM only (`"type": "module"`), so relative imports carry a `.js` extension. `verbatimModuleSyntax` means type-only imports need `import type`. `strict: true`; narrow content blocks by discriminant (`b.type === "text"`) rather than casting.
+
+## Two SDKs, two execution models
+
+Both are used in this repo and should not be conflated:
+
+- **`@anthropic-ai/sdk`** (`client.messages.create`) — raw Messages API. Needs `ANTHROPIC_API_KEY` (copy `.env.example` → `.env`; scripts pass `--env-file-if-exists=.env`). Used by 1.1, 1.2, 1.4, 1.6.
+- **`@anthropic-ai/claude-agent-sdk`** (`query()`, `AgentDefinition`, hooks, `resume`/`forkSession`) — runs on the existing Claude Code login, **no API key**. Used by 1.3, 1.5, 1.7.
+
+## SDK facts verified against the installed 0.3.278
+
+`README.md` carries the full list; these are the ones that bite while editing code:
+
+- The options type is exported as **`Options`**, not `ClaudeAgentOptions`.
+- Hook handlers must take the narrow input type (**`PreToolUseHookInput`** / **`PostToolUseHookInput`**). The `HookInput` union has ~30 members and no common `tool_name`/`tool_input`/`tool_response`.
+- `HookJSONOutput` is itself a union (sync | async); only the sync arm has `hookSpecificOutput`, so narrow with `"hookSpecificOutput" in out` before reading it.
+- The PostToolUse rewrite field is **`updatedToolOutput`**, not `updatedToolResponse`.
+- The spawn tool arrives as a `tool_use` block named **`"Agent"`**, not `"Task"` (the exam guide still says "Task tool"; same mechanism).
+- `allowedTools` is an **auto-approve list**, not an availability gate. `disallowedTools: ["Agent"]` is what actually removes spawning.
+
+When a claim like these changes, re-verify against `node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts` and update the README list — these notes are load-bearing study material, not incidental comments.
+
+## Models
+
+Model IDs are exported from each domain's `config.ts` so one edit switches every example. Default `claude-sonnet-5`, with `claude-haiku-4-5-20251001` exported as the cheap option for high-volume subagents.
