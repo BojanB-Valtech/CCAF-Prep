@@ -13,14 +13,14 @@ npm install
 npm run typecheck        # tsc --noEmit — the only check in the repo (no tests, no linter)
 npm run d1:loop          # and d1:coordinator, d1:subagents, d1:workflows,
                          # d1:hooks, d1:decomposition, d1:sessions
-npm run d2:tools         # and d2:errors, d2:mcp, d2:builtins
+npm run d2:tools         # and d2:errors, d2:distribution, d2:mcp, d2:builtins
 ```
 
 No build step (`noEmit: true`); everything runs directly under `tsx`.
 
 ## Structure and conventions for adding material
 
-`src/Domain<N>_<Topic>/` holds one numbered file per exam task statement (`01-agentic-loop.ts` = task 1.1, `04-mcp-integration.ts` = task 2.4) plus an `index.ts`. File numbers track task-statement numbers, so a gap in the sequence is meaningful: Domain 2 has no `03-` because task 2.3 isn't covered yet. `src/shared/` holds `config.ts` (client + model IDs) and `run.ts` (entrypoint guard, API-key skip helper), used by every domain.
+`src/Domain<N>_<Topic>/` holds one numbered file per exam task statement (`01-agentic-loop.ts` = task 1.1, `04-mcp-integration.ts` = task 2.4) plus an `index.ts`. File numbers track task-statement numbers, so a gap in the sequence means a task statement isn't covered yet. `src/shared/` holds `config.ts` (client + model IDs) and `run.ts` (entrypoint guard, API-key skip helper), used by every domain.
 
 When adding a task statement or a domain, keep four things in sync: the file, its `npm run d<N>:<name>` script, its README layout row, and the `index.ts` re-export.
 
@@ -35,7 +35,7 @@ TypeScript: ESM only (`"type": "module"`), so relative imports carry a `.js` ext
 
 ## Fact-checking is part of the work
 
-These files are study material, so a wrong claim in a comment is a defect on the same level as a wrong type. Two claims in the Domain 2 source notes were wrong and are corrected in the code and in the README's Domain 2 notes (credential blocking is a fixed name list, not a TOKEN/SECRET/KEY substring rule; there are three MCP config scopes, not two). When writing or editing a domain file:
+These files are study material, so a wrong claim in a comment is a defect on the same level as a wrong type. Two claims in the Domain 2 source notes were wrong and are corrected in the code and in the README's Domain 2 notes (credential blocking is a fixed name list, not a TOKEN/SECRET/KEY substring rule; there are three MCP config scopes, not two; there are four `tool_choice` variants, not three). When writing or editing a domain file:
 
 - Verify protocol and SDK claims against a primary source — `node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts`, `modelcontextprotocol.io/specification/...`, or `code.claude.com/docs/...` — not against recall.
 - Record what you checked in the README's per-domain "Verified behaviour notes", including the claims that turned out to be right.

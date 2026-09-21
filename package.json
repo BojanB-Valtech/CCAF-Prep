@@ -13,6 +13,7 @@
     "d1:sessions": "tsx --env-file-if-exists=.env src/Domain1_Agentic_Architecture_Orchestration/07-sessions.ts",
     "d2:tools": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/01-tool-interfaces.ts",
     "d2:errors": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/02-structured-errors.ts",
+    "d2:distribution": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/03-tool-distribution.ts",
     "d2:mcp": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/04-mcp-integration.ts",
     "d2:builtins": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/05-builtin-tools.ts",
     "typecheck": "tsc --noEmit"

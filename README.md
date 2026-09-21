@@ -26,6 +26,7 @@ npm run d1:sessions        # 1.7  resume / fork / fresh-with-summary
 
 npm run d2:tools           # 2.1  tool descriptions, overlap, keyword leakage  [API key, partly]
 npm run d2:errors          # 2.2  structured MCP error responses
+npm run d2:distribution    # 2.3  scoped tool access, tool_choice            [API key, partly]
 npm run d2:mcp             # 2.4  server scoping, ${VAR} expansion, resources
 npm run d2:builtins        # 2.5  Grep/Glob/Read/Write/Edit selection
 
@@ -67,12 +68,10 @@ an API call, since each `main()` sits behind an entrypoint guard.
 | --- | --- | --- |
 | `01-tool-interfaces.ts` | 2.1 | Overlapping descriptions causing misrouting; renaming and splitting to fix it; a description-quality audit; a system-prompt keyword-collision check; an optional live routing experiment |
 | `02-structured-errors.ts` | 2.2 | `isError` plus app-level `errorCategory`/`isRetryable`/`customerMessage`; transient retried locally, everything else propagated with its attempt log; empty results are not errors |
+| `03-tool-distribution.ts` | 2.3 | Scoped tool sets per role vs. the kitchen sink; an audit for over-provisioning and cross-specialization; `fetch_url` replaced by a validating `load_document`; the four `tool_choice` variants and forcing a first step |
 | `04-mcp-integration.ts` | 2.4 | The three config scopes; `${VAR}` expansion and which names are blocked; the shared tool pool; MCP descriptions competing with built-ins; resources vs. tools |
 | `05-builtin-tools.ts` | 2.5 | Grep vs. Glob; Edit vs. Edit+`replace_all` vs. Read+Write; incremental exploration; tracing aliased re-exports |
 | `index.ts` | — | Re-exports everything |
-
-**Task 2.3 is not covered yet** — no file, no script. The source notes for this
-domain reference it but never define it.
 
 ### Shared
 
@@ -132,6 +131,12 @@ Two claims in the source notes for this domain did not survive:
   is scoped to the current project but private to you; user spans all your
   projects. "It's in `~/.claude.json`" doesn't tell you which.
 
+- **There are four `tool_choice` variants, not three.** `messages.d.ts:2534`
+  declares `ToolChoice = ToolChoiceAuto | ToolChoiceAny | ToolChoiceTool |
+  ToolChoiceNone`. The exam guide lists the first three and omits `none`,
+  which forbids tool calls this turn while leaving the definitions visible in
+  context. All but `none` also accept `disable_parallel_tool_use`.
+
 Confirmed as written:
 
 - MCP defines exactly three tool-result fields: `content`, `structuredContent`,
@@ -150,6 +155,20 @@ Confirmed as written:
   resource the way it calls a tool.
 - `${VAR}` and `${VAR:-default}` expand in `command`, `args`, `env`, `url` and
   `headers`.
+
+Two caveats on forced tool selection, worth knowing but outside what 2.3
+asks: `tool_choice` `any` and `{type:"tool"}` are rejected with a 400 on
+Claude Fable 5.1 / Mythos 5.1 (they work on this repo's default,
+`claude-sonnet-5`, and on the Opus 5 family) — the substitute there is `auto`
+plus an instruction naming the tool. And a forced choice applies **per
+request**, not once per conversation: leave it set and every later turn calls
+the same tool again.
+
+The exam's "4-5 tools, not 18" is a heuristic, and it is the answer to give.
+The mechanism underneath is decision complexity among *plausible* candidates,
+which is the same force as task 2.1 — eighteen sharply differentiated tools
+behave better than five overlapping ones. Count is the proxy; overlap and
+irrelevance are the cost.
 
 One place the exam answer and the shipped tool differ: for a non-unique `Edit`
 anchor the exam's fallback is Read + Write, and that is the answer to give. The
