@@ -13,13 +13,16 @@ npm install
 npm run typecheck        # tsc --noEmit — the only check in the repo (no tests, no linter)
 npm run d1:loop          # and d1:coordinator, d1:subagents, d1:workflows,
                          # d1:hooks, d1:decomposition, d1:sessions
+npm run d2:tools         # and d2:errors, d2:mcp, d2:builtins
 ```
 
 No build step (`noEmit: true`); everything runs directly under `tsx`.
 
 ## Structure and conventions for adding material
 
-`src/Domain<N>_<Topic>/` holds one numbered file per exam task statement (`01-agentic-loop.ts` = task 1.1, and so on), plus shared `config.ts` / `tools.ts` / `run.ts` / `index.ts`. When adding a task statement or a domain, keep all four of these in sync: the file, its `npm run d<N>:<name>` script, its README layout row, and the `index.ts` re-export.
+`src/Domain<N>_<Topic>/` holds one numbered file per exam task statement (`01-agentic-loop.ts` = task 1.1, `04-mcp-integration.ts` = task 2.4) plus an `index.ts`. File numbers track task-statement numbers, so a gap in the sequence is meaningful: Domain 2 has no `03-` because task 2.3 isn't covered yet. `src/shared/` holds `config.ts` (client + model IDs) and `run.ts` (entrypoint guard, API-key skip helper), used by every domain.
+
+When adding a task statement or a domain, keep four things in sync: the file, its `npm run d<N>:<name>` script, its README layout row, and the `index.ts` re-export.
 
 Every example file follows the same shape, and new ones should too:
 
@@ -30,11 +33,19 @@ Every example file follows the same shape, and new ones should too:
 
 TypeScript: ESM only (`"type": "module"`), so relative imports carry a `.js` extension. `verbatimModuleSyntax` means type-only imports need `import type`. `strict: true`; narrow content blocks by discriminant (`b.type === "text"`) rather than casting.
 
+## Fact-checking is part of the work
+
+These files are study material, so a wrong claim in a comment is a defect on the same level as a wrong type. Two claims in the Domain 2 source notes were wrong and are corrected in the code and in the README's Domain 2 notes (credential blocking is a fixed name list, not a TOKEN/SECRET/KEY substring rule; there are three MCP config scopes, not two). When writing or editing a domain file:
+
+- Verify protocol and SDK claims against a primary source — `node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts`, `modelcontextprotocol.io/specification/...`, or `code.claude.com/docs/...` — not against recall.
+- Record what you checked in the README's per-domain "Verified behaviour notes", including the claims that turned out to be right.
+- Where the exam's expected answer differs from current behaviour, give the exam answer and note the difference rather than silently picking one (see the `Edit` / `replace_all` note in Domain 2).
+
 ## Two SDKs, two execution models
 
 Both are used in this repo and should not be conflated:
 
-- **`@anthropic-ai/sdk`** (`client.messages.create`) — raw Messages API. Needs `ANTHROPIC_API_KEY` (copy `.env.example` → `.env`; scripts pass `--env-file-if-exists=.env`). Used by 1.1, 1.2, 1.4, 1.6.
+- **`@anthropic-ai/sdk`** (`client.messages.create`) — raw Messages API. Needs `ANTHROPIC_API_KEY` (copy `.env.example` → `.env`; scripts pass `--env-file-if-exists=.env`). Used by 1.1, 1.2, 1.4, 1.6, and the optional live routing experiment in 2.1.
 - **`@anthropic-ai/claude-agent-sdk`** (`query()`, `AgentDefinition`, hooks, `resume`/`forkSession`) — runs on the existing Claude Code login, **no API key**. Used by 1.3, 1.5, 1.7.
 
 ## SDK facts verified against the installed 0.3.278
@@ -52,4 +63,4 @@ When a claim like these changes, re-verify against `node_modules/@anthropic-ai/c
 
 ## Models
 
-Model IDs are exported from each domain's `config.ts` so one edit switches every example. Default `claude-sonnet-5`, with `claude-haiku-4-5-20251001` exported as the cheap option for high-volume subagents.
+Model IDs are exported from `src/shared/config.ts` so one edit switches every example in every domain. Default `claude-sonnet-5`, with `claude-haiku-4-5-20251001` exported as the cheap option for high-volume subagents.

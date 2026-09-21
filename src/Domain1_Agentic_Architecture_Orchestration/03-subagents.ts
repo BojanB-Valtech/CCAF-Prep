@@ -22,7 +22,7 @@
  * ==========================================================================*/
 
 import { query, type Options, type AgentDefinition } from "@anthropic-ai/claude-agent-sdk";
-import { runIfMain } from "./run.js";
+import { runIfMain } from "../shared/run.js";
 
 /** AgentDefinition example: description drives WHEN the coordinator delegates. */
 const codeReviewerAgent: AgentDefinition = {

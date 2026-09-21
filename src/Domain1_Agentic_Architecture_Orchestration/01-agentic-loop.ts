@@ -23,9 +23,9 @@ import type {
   ToolUseBlock,
   ContentBlockParam,
 } from "@anthropic-ai/sdk/resources/messages";
-import { client, MODEL, MAX_ITERATIONS } from "./config.js";
+import { client, MODEL, MAX_ITERATIONS } from "../shared/config.js";
 import { exampleTools, exampleToolExecutor, type ToolExecutor } from "./tools.js";
-import { runIfMain, skipWithoutApiKey } from "./run.js";
+import { runIfMain, skipWithoutApiKey } from "../shared/run.js";
 
 export type { ToolExecutor };
 

@@ -19,7 +19,7 @@ import type {
   PostToolUseHookInput,
   HookJSONOutput,
 } from "@anthropic-ai/claude-agent-sdk";
-import { runIfMain } from "./run.js";
+import { runIfMain } from "../shared/run.js";
 
 const STATUS_CODE_MAP: Record<number, string> = {
   100: "pending",

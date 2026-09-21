@@ -17,7 +17,7 @@
  * ==========================================================================*/
 
 import { query } from "@anthropic-ai/claude-agent-sdk";
-import { runIfMain } from "./run.js";
+import { runIfMain } from "../shared/run.js";
 
 // name -> sessionId. The CLI supports naming sessions directly
 // ($ claude --name "..." / claude --resume "<name>"); the SDK doesn't have

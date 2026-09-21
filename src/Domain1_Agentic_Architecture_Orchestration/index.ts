@@ -4,7 +4,7 @@
  * "./Domain1_Agentic_Architecture_Orchestration/index.js"`. Each file is
  * also runnable on its own (see the `d1:*` scripts in package.json).
  */
-export * from "./config.js";
+export * from "../shared/config.js";
 export * from "./tools.js";
 export * from "./01-agentic-loop.js";   // 1.1 agentic loop lifecycle
 export * from "./02-coordinator.js";    // 1.2 hub-and-spoke orchestration

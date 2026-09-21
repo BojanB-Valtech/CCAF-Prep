@@ -20,10 +20,10 @@ import type {
   PostToolUseHookInput,
   HookJSONOutput,
 } from "@anthropic-ai/claude-agent-sdk";
-import { client, MODEL } from "./config.js";
+import { client, MODEL } from "../shared/config.js";
 import type { ToolExecutor } from "./tools.js";
 import { runAgenticLoopFromString } from "./01-agentic-loop.js";
-import { runIfMain } from "./run.js";
+import { runIfMain } from "../shared/run.js";
 
 // Verification state lives OUTSIDE the model's control — the model cannot
 // talk its way past this hook because the hook never reads model reasoning.

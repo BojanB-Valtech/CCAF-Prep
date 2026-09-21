@@ -16,10 +16,10 @@
  * ==========================================================================*/
 
 import type { Tool } from "@anthropic-ai/sdk/resources/messages";
-import { client, MODEL } from "./config.js";
+import { client, MODEL } from "../shared/config.js";
 import { exampleTools, exampleToolExecutor, type ToolExecutor } from "./tools.js";
 import { runAgenticLoopFromString } from "./01-agentic-loop.js";
-import { runIfMain, skipWithoutApiKey } from "./run.js";
+import { runIfMain, skipWithoutApiKey } from "../shared/run.js";
 
 export interface SubagentBrief {
   agentRole: string;
