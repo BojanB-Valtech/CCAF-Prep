@@ -90,7 +90,8 @@ will get `.ts` files in this same directory.
 | `02-commands-and-skills.md` | 3.2 | Commands and skills as one mechanism since v2.1.3; project vs. personal scoping; the full `SKILL.md` frontmatter reference; `context: fork` isolation and its cost; `allowed-tools` vs. `disallowed-tools`; argument placeholders; skill vs. CLAUDE.md vs. rule |
 | `03-path-scoped-rules.md` | 3.3 | When a `paths:` rule fires and why reading is the trigger; glob semantics, brace-expansion budget, and the invalid-`[` gotcha; why a glob beats a subdirectory CLAUDE.md for cross-cutting conventions; a decision tree and debugging checklist |
 | `04-plan-mode-vs-direct-execution.md` | 3.4 | Plan mode as one of six permission modes and what it really blocks; entering, approving, and the `Ctrl+G` edit; a decision tree for plan vs. direct; Explore *and* Plan as two read-only built-ins that skip your CLAUDE.md |
-| `examples/` | 3.1–3.4 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments; six rule files covering unconditional, subtree, and cross-directory `paths:` scoping; an annotated `settings.json` for plan-mode defaults |
+| `05-iterative-refinement.md` | 3.5 | Examples over prose and what makes a set good; tests as the check that closes the loop, and four levels of gating; the documented interview prompt clause by clause; batching interacting fixes, and the two-correction hard stop |
+| `examples/` | 3.1–3.5 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments; six rule files covering unconditional, subtree, and cross-directory `paths:` scoping; an annotated `settings.json` for plan-mode defaults; three prompt patterns |
 
 ### Shared
 
@@ -387,6 +388,42 @@ a workflow you assemble. `Ctrl+G` opens a plan in your editor before you accept
 it, and `showClearContextOnPlanAccept` adds an approve-and-clear-context
 option. Explore's model is capped at Opus on the Claude API, and Claude picks a
 thoroughness level of `quick`, `medium`, or `very thorough`.
+
+### Task 3.5
+
+Mostly technique rather than product mechanics, so less of it is checkable.
+Verified what is, against `code.claude.com/docs/en/best-practices` and the
+prompting reference at `platform.claude.com/docs/en/build-with-claude/prompt-engineering/`.
+
+- **The example count differs.** The source notes say 2–3 concrete input/output
+  examples; the docs say *"Include 3–5 examples for best results."* Answer 2–3
+  on the exam — the ranges overlap at 3 — and use 3–5 in practice. The docs add
+  three qualities (relevant, **diverse**, structured in `<example>` tags) and
+  the tip that you can ask Claude to critique your example set for relevance
+  and diversity, or generate more from your seeds.
+- **Batching vs. sequential fixes has no primary source.** It isn't in the
+  best-practices guide or the prompting reference. The reasoning is sound and
+  it is the exam's answer, but the file flags it as received wisdom rather than
+  citing something that doesn't exist. What *is* documented is firmer and
+  points the same way: after **two** failed corrections, `/clear` and write one
+  better prompt rather than correcting a third time — *"a clean session with a
+  better prompt almost always outperforms a long session with accumulated
+  corrections."*
+
+Confirmed as written: examples as the most reliable way to communicate a
+transformation; tests-first so Claude has a check it can run, then iterating on
+failures — *"Claude stops when the work looks done. Without a check it can run,
+'looks done' is the only signal available"*; and the interview pattern, which
+is a documented named practice ("Let Claude interview you") with a verbatim
+prompt template using `AskUserQuestion` and a `SPEC.md` artifact.
+
+Adjacent, not asked by 3.5: execute the interview's spec in a **fresh session**;
+a good spec names files and interfaces, states what is out of scope, and ends
+with an end-to-end verification step. Verification escalates from a prompt, to a
+`/goal` condition, to a `Stop` hook, to an adversarial review subagent — and a
+reviewer asked to find gaps will find some even when the work is sound, so scope
+it to correctness rather than style. A performance requirement only gates
+anything if written as an assertion (`p99 < 200ms`), not a note.
 
 Also worth knowing, though outside what 3.1 asks: a repository's `AGENTS.md`
 can stand in for `CLAUDE.md`, and by default Claude reads it *only* when there

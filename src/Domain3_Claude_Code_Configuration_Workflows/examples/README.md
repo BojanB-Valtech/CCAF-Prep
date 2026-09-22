@@ -3,7 +3,8 @@
 Worked examples for [3.1](../01-claude-md-hierarchy.md) (memory files),
 [3.2](../02-commands-and-skills.md) (commands and skills),
 [3.3](../03-path-scoped-rules.md) (path-scoped rules), and
-[3.4](../04-plan-mode-vs-direct-execution.md) (plan mode settings).
+[3.4](../04-plan-mode-vs-direct-execution.md) (plan mode settings), and
+[3.5](../05-iterative-refinement.md) (prompt patterns).
 
 **Nothing here is live, on purpose.** Two different mechanisms had to be defused,
 and defusing them is itself a demonstration of §1 and §5:
@@ -35,6 +36,10 @@ examples/
 │   └── deployment.md          # paths:     → loads on match
 ├── packages/api/
 │   └── CLAUDE.md.example      # subdirectory file: lazy, and uses @import
+├── prompts/                   # 3.5 — prompt patterns, not config; nothing loads these
+│   ├── examples-over-prose.md
+│   ├── interview.md
+│   └── batched-vs-sequential.md
 ├── settings/
 │   └── settings.json.example  # 3.4 — defaultMode: plan and its companions
 ├── rules/                     # 3.1, 3.3 — see the table below
