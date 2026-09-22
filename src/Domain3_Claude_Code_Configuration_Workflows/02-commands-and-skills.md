@@ -13,9 +13,10 @@ under a different name so teammates are unaffected.
 using `argument-hint` for expected parameters; choosing between skills (on-demand) and
 CLAUDE.md (always-loaded).
 
-> **Three claims in the source notes need correcting.** `allowed-tools` does not
-> restrict (§5), `argument-hint` does not prompt (§6), and commands and skills merged
-> in v2.1.3 (§1). Each is marked inline and summarized at the end.
+> **Two claims in the source notes need correcting.** `allowed-tools` does not
+> restrict (§5), and commands and skills merged in v2.1.3 (§1). A third needs only a
+> clarification: `argument-hint` cues the developer but never collects the value (§6).
+> All three are marked inline and summarized at the end.
 
 Sample files: [`examples/commands/`](./examples/commands) and
 [`examples/skills/`](./examples/skills) — deliberately *not* under a real `.claude/`,
@@ -268,19 +269,24 @@ allow-list, the allow-list is the wrong instrument.
 
 ## 6. Arguments
 
-> ### ⚠ Correction — `argument-hint` does not prompt
+> ### Clarification — `argument-hint` cues, it doesn't collect
 >
 > The exam says `argument-hint` "prompts developers for required parameters when they
-> invoke the skill without arguments." It doesn't. Both the docs site and the
-> `plugin-dev` reference describe it as display only:
+> invoke the skill without arguments." Read "prompts" in the ordinary sense — *cues*,
+> *tells the developer what's expected* — and that is exactly right. Both the docs site
+> and the `plugin-dev` reference describe it that way:
 >
 > > Hint shown during autocomplete indicating expected arguments. Example:
 > > `[issue-number]` or `[filename] [format]`.
 >
-> It renders in the `/` autocomplete menu *while you type*. Invoking with no arguments
-> triggers nothing: indexed placeholders stay in the content as literal text, and named
-> placeholders expand to an empty string. To actually ask, call `AskUserQuestion` from
-> the skill body, or have the body instruct Claude to ask when an argument is missing.
+> The one thing to keep straight is that it is a *display string*, not an input
+> mechanism. It renders in the `/` autocomplete menu as you type, and it never
+> collects anything: invoke with no arguments and execution proceeds regardless, with
+> indexed placeholders left as literal text and named placeholders expanded to an
+> empty string. Nothing halts to ask you.
+>
+> To actually gather a missing argument, call `AskUserQuestion` from the skill body,
+> or instruct the body to ask when the argument is empty.
 
 | Placeholder | Expands to |
 | --- | --- |
@@ -344,13 +350,19 @@ Verified against [code.claude.com/docs/en/skills](https://code.claude.com/docs/e
    one turn and leaves every other tool callable. `disallowed-tools` is the restricting
    field. Identical to the Domain 1 `allowedTools` / `disallowedTools` finding. Note
    this one is a *live inconsistency in Anthropic's own docs*, not stale exam material.
-2. **`argument-hint` does not prompt** — it's an autocomplete display hint. Invoking
-   without arguments prompts nothing.
-3. **Commands merged into skills in v2.1.3** — `.claude/commands/x.md` and
+2. **Commands merged into skills in v2.1.3** — `.claude/commands/x.md` and
    `.claude/skills/x/SKILL.md` both produce `/x`. The scoping facts the exam states
    remain correct.
 
-Confirmed as written: project vs. user scoping for both commands and skills;
+Clarified rather than corrected:
+
+- **`argument-hint`** — the exam's "prompts developers for required parameters" is
+  accurate with "prompts" read as *cues*. It is a display string in the `/`
+  autocomplete menu. It does not *collect* the argument: invoking without one
+  proceeds anyway, leaving indexed placeholders literal and named ones empty.
+
+Confirmed as written: `argument-hint` as the field that tells a developer which
+arguments a skill expects; project vs. user scoping for both commands and skills;
 `context: fork` isolating into a subagent that cannot see conversation history;
 personal variants under `~/.claude/skills/` with a different name; skills as
 on-demand vs. CLAUDE.md as always-loaded.

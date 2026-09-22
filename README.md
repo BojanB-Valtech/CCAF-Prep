@@ -257,8 +257,8 @@ Two size numbers worth memorizing: the docs target **under 200 lines** per
 ### Task 3.2
 
 Checked against `code.claude.com/docs/en/skills`, `/slash-commands`, and the
-`plugin-dev` frontmatter reference in `anthropics/claude-code`. Three claims
-needed correcting:
+`plugin-dev` frontmatter reference in `anthropics/claude-code`. Two claims
+needed correcting and one needed clarifying:
 
 - **`allowed-tools` does not restrict tool access.** The source notes suggest
   limiting a skill to write operations "to prevent destructive actions". The
@@ -273,10 +273,14 @@ needed correcting:
   `-p` run there is no prompt at all. Note too that workspace trust does not
   gate this field, so a skill checked into a repo can grant itself broad tool
   access; review a repo's skill `allowed-tools` before running Claude Code in it.
-- **`argument-hint` does not prompt.** It is a display string shown during `/`
-  autocomplete. Invoking with no arguments prompts nothing: indexed placeholders
-  stay literal and named ones expand empty. Use `AskUserQuestion` in the skill
-  body to actually ask.
+- **`argument-hint` cues but does not collect.** The source notes say it
+  "prompts developers for required parameters", which is accurate with
+  "prompts" read as *cues* — it is a display string in the `/` autocomplete
+  menu telling you which arguments are expected. The distinction to hold is
+  that it is not an input mechanism: invoking with no arguments proceeds
+  anyway, leaving indexed placeholders literal and named ones empty. Use
+  `AskUserQuestion` in the skill body to actually gather one. (Clarification,
+  not a correction.)
 - **Commands and skills merged in v2.1.3** — *"Merged slash commands and skills,
   simplifying the mental model with no change in behavior."* `.claude/commands/x.md`
   and `.claude/skills/x/SKILL.md` both produce `/x`. The exam's project-vs-user
