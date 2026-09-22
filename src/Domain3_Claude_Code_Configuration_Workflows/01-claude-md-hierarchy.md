@@ -283,13 +283,28 @@ file over **4 MiB** is skipped entirely.
 
 | Command | What it answers | Caveat |
 | --- | --- | --- |
-| `/memory` | Lists memory file **locations** across user and project scope; toggles auto memory; opens any file for editing | Lists locations *including files that don't exist yet* — an entry is not proof it loaded |
+| `/memory` | Lists memory file **locations** across user and project scope; toggles auto memory; opens the one you pick in `$EDITOR` | An interactive picker, not a report. It lists locations *including files that don't exist yet* (selecting one creates it), so an entry is not proof anything loaded |
 | `/context` | Shows what **actually loaded** into this session, under "Memory files" | — |
 | `InstructionsLoaded` hook | Logs which CLAUDE.md and rules files loaded, when, and why | The right tool for debugging path-scoped rules |
 
 The exam bullet says "use `/memory` to verify which memory files are loaded" — give
-`/memory` as the answer. In practice `/context` is what confirms a file loaded, and
-the docs point there.
+`/memory` as the answer. Both commands are about memory files; the difference is
+**locations vs. loaded-in-this-session**, and the docs point at `/context` for the
+second.
+
+Run in this repo, `/memory` opened `./CLAUDE.md` in the editor, while `/context`
+reported:
+
+```
+Memory files · 2 files · 2.6k tokens
+  Project  /Users/.../claude-cert/CLAUDE.md          2.5k
+  AutoMem  .../memory/MEMORY.md                        63
+```
+
+The useful part is what is *missing*: no `~/.claude/CLAUDE.md` (none exists) and no
+subdirectory file (nothing under `examples/` had been read). `/memory` would still
+have offered the user-level path as a location to open. That gap is the whole
+diagnostic value of `/context`.
 
 ### "It behaves differently between sessions"
 
