@@ -87,7 +87,8 @@ will get `.ts` files in this same directory.
 | File | Task | What it demonstrates |
 | --- | --- | --- |
 | `01-claude-md-hierarchy.md` | 3.1 | The four memory scopes and their load order; why concatenation is not override; where to put an instruction so teammates get it; `@import` rules and the four-hop limit; splitting a monolith into path-scoped `.claude/rules/`; `/memory` vs. `/context` |
-| `examples/` | 3.1 | A worked split — a trimmed root CLAUDE.md, four rule files with and without `paths:` frontmatter, and a lazy subdirectory file using `@import` |
+| `02-commands-and-skills.md` | 3.2 | Commands and skills as one mechanism since v2.1.3; project vs. personal scoping; the full `SKILL.md` frontmatter reference; `context: fork` isolation and its cost; `allowed-tools` vs. `disallowed-tools`; argument placeholders; skill vs. CLAUDE.md vs. rule |
+| `examples/` | 3.1, 3.2 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments |
 
 ### Shared
 
@@ -252,6 +253,54 @@ Confirmed as written:
 
 Two size numbers worth memorizing: the docs target **under 200 lines** per
 `CLAUDE.md`, and a file over **4 MiB** is skipped entirely.
+
+### Task 3.2
+
+Checked against `code.claude.com/docs/en/skills`, `/slash-commands`, and the
+`plugin-dev` frontmatter reference in `anthropics/claude-code`. Three claims
+needed correcting:
+
+- **`allowed-tools` does not restrict tool access.** The source notes suggest
+  limiting a skill to write operations "to prevent destructive actions". The
+  docs: it "grants permission for the listed tools during the turn that invokes
+  the skill, so Claude can use them without prompting you for approval […] **It
+  does not restrict which tools are available: every tool remains callable**."
+  The restricting field is **`disallowed-tools`** — "tools removed from Claude's
+  available pool while this skill is active". Both clear on your next message.
+- **`argument-hint` does not prompt.** It is a display string shown during `/`
+  autocomplete. Invoking with no arguments prompts nothing: indexed placeholders
+  stay literal and named ones expand empty. Use `AskUserQuestion` in the skill
+  body to actually ask.
+- **Commands and skills merged in v2.1.3** — *"Merged slash commands and skills,
+  simplifying the mental model with no change in behavior."* `.claude/commands/x.md`
+  and `.claude/skills/x/SKILL.md` both produce `/x`. The exam's project-vs-user
+  scoping facts remain correct, and scoping is what it actually tests.
+
+The `allowed-tools` correction is **not stale exam material**. Anthropic's own
+`plugin-dev` frontmatter reference still says `allowed-tools` means "Restrict or
+specify which tools command can use" and advises being "as restrictive as
+possible", and the original slash-command docs said "List of tools the command
+can use". The restrictive reading is live in Anthropic's secondary docs while
+the main docs site explicitly contradicts it. Expect the exam to want the
+secondary-doc answer.
+
+**This is the same finding as Domain 1, on a second surface.** The Agent SDK's
+`allowedTools` / `disallowedTools` options and a skill's `allowed-tools` /
+`disallowed-tools` frontmatter behave identically: **allow-lists pre-approve,
+deny-lists gate.** Domain 1 measured it (`allowedTools` omitting `Agent` still
+spawned subagents; `disallowedTools: ["Agent"]` stopped it); Domain 3 documents
+it. If a question pairs "restrict", "prevent" or "block" with an allow-list, the
+allow-list is the wrong instrument.
+
+Confirmed as written for 3.2: project vs. user scoping for both commands and
+skills; `context: fork` starting a subagent that **cannot see conversation
+history** (so the skill body must stand alone), with `agent` choosing the type
+and `background: true` the default; personal variants under `~/.claude/skills/`
+needing a *different name* to avoid colliding with the project skill; skills as
+on-demand vs. CLAUDE.md as always-loaded.
+
+Adjacent, not asked by 3.2: `$N` argument placeholders are **zero-based**, so
+`$0` is the first argument and `$1` the second — the reverse of shell.
 
 Also worth knowing, though outside what 3.1 asks: a repository's `AGENTS.md`
 can stand in for `CLAUDE.md`, and by default Claude reads it *only* when there
