@@ -30,8 +30,6 @@ npm run d2:distribution    # 2.3  scoped tool access, tool_choice            [AP
 npm run d2:mcp             # 2.4  server scoping, ${VAR} expansion, resources
 npm run d2:builtins        # 2.5  Grep/Glob/Read/Write/Edit selection
 
-npm run d3:memory          # 3.1  CLAUDE.md hierarchy, @import, .claude/rules/
-
 npm run typecheck
 ```
 
@@ -79,10 +77,17 @@ an API call, since each `main()` sits behind an entrypoint guard.
 
 `src/Domain3_Claude_Code_Configuration_Workflows/`
 
+Domain 3 is about configuring Claude Code, not about calling an SDK, so it is
+written as prose with diagrams and sample config files rather than as runnable
+TypeScript. Nothing here has an `npm run` script — there is no API behaviour to
+observe, and a TypeScript re-statement of a docs table would only obscure it.
+Task statements that do involve executable surface (hooks handlers, SDK options)
+will get `.ts` files in this same directory.
+
 | File | Task | What it demonstrates |
 | --- | --- | --- |
-| `01-claude-md-hierarchy.ts` | 3.1 | The four memory scopes and their load order; reconstructing what is in context for a given cwd; diagnosing an instruction that never reaches teammates; `@import` scanning and the four-hop limit; splitting a monolith into path-scoped `.claude/rules/`; `/memory` vs. `/context` |
-| `index.ts` | — | Re-exports everything |
+| `01-claude-md-hierarchy.md` | 3.1 | The four memory scopes and their load order; why concatenation is not override; where to put an instruction so teammates get it; `@import` rules and the four-hop limit; splitting a monolith into path-scoped `.claude/rules/`; `/memory` vs. `/context` |
+| `examples/` | 3.1 | A worked split — a trimmed root CLAUDE.md, four rule files with and without `paths:` frontmatter, and a lazy subdirectory file using `@import` |
 
 ### Shared
 

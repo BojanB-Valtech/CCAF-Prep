@@ -1,0 +1,15 @@
+# @acme/api
+
+A subdirectory CLAUDE.md. It loads **on demand** — only once Claude reads a file
+under `packages/api/` — which is the real source of the context saving. The
+`@import`s below expand at that point, not at launch.
+
+Relative import paths resolve against *this file*, not the working directory.
+
+@../../standards/rest.md
+@../../standards/postgres.md
+
+## Local notes
+
+- Run `pnpm --filter @acme/api dev` — it needs Postgres on :5432.
+- Integration tests need a local Redis; `docker compose up -d redis` first.

@@ -1,0 +1,27 @@
+# Acme Platform
+
+Monorepo for the Acme storefront. Node 22, pnpm workspaces, Postgres 16.
+
+<!-- Maintainer note: block-level HTML comments are stripped before this file
+     reaches Claude's context, so notes like this cost no tokens. -->
+
+## Commands
+
+```bash
+pnpm install
+pnpm -r build
+pnpm -r test
+pnpm --filter @acme/api test -- --watch    # single package, watch mode
+```
+
+## Layout
+
+- `packages/api` — REST service. Has its own CLAUDE.md.
+- `packages/web` — storefront. Has its own CLAUDE.md.
+- `infra/` — Terraform and deploy manifests.
+
+## Conventions
+
+Topic-specific rules live in `.claude/rules/` and load when you touch the files
+they apply to. This file stays under 200 lines on purpose; if a section only
+matters for one part of the tree, it belongs in a path-scoped rule instead.

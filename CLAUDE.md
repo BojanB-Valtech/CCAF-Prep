@@ -14,14 +14,17 @@ npm run typecheck        # tsc --noEmit — the only check in the repo (no tests
 npm run d1:loop          # and d1:coordinator, d1:subagents, d1:workflows,
                          # d1:hooks, d1:decomposition, d1:sessions
 npm run d2:tools         # and d2:errors, d2:distribution, d2:mcp, d2:builtins
-npm run d3:memory        # CLAUDE.md hierarchy, @import, .claude/rules/
 ```
 
 No build step (`noEmit: true`); everything runs directly under `tsx`.
 
 ## Structure and conventions for adding material
 
-`src/Domain<N>_<Topic>/` holds one numbered file per exam task statement (`01-agentic-loop.ts` = task 1.1, `04-mcp-integration.ts` = task 2.4) plus an `index.ts`. File numbers track task-statement numbers, so a gap in the sequence means a task statement isn't covered yet. `src/shared/` holds `config.ts` (client + model IDs) and `run.ts` (entrypoint guard, API-key skip helper), used by every domain.
+`src/Domain<N>_<Topic>/` holds one numbered file per exam task statement (`01-agentic-loop.ts` = task 1.1, `04-mcp-integration.ts` = task 2.4), plus an `index.ts` in domains that have TypeScript to re-export.
+
+**Pick the format from the material, not from habit.** A `.ts` file has to earn its place by demonstrating behaviour you can observe — an SDK call, a hook firing, a heuristic with inputs and outputs. Domains 1 and 2 qualify. Task statements about *configuring* Claude Code (CLAUDE.md placement, settings, rules files) do not: wrapping a docs table in TypeScript adds 400 lines and proves nothing, so those are `.md` with diagrams plus real sample config files under `examples/`. Domain 3 is written this way. A domain can hold both.
+
+Sample config files are inert on purpose. A `CLAUDE.md` committed in a subdirectory of this repo loads on demand as real instructions, and a `.claude/rules/*.md` loads at launch — so examples carry a `.example` suffix or sit outside a real `.claude/` directory. Check this before adding sample configuration anywhere in the repo. File numbers track task-statement numbers, so a gap in the sequence means a task statement isn't covered yet. `src/shared/` holds `config.ts` (client + model IDs) and `run.ts` (entrypoint guard, API-key skip helper), used by every domain.
 
 When adding a task statement or a domain, keep four things in sync: the file, its `npm run d<N>:<name>` script, its README layout row, and the `index.ts` re-export.
 

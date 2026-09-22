@@ -16,7 +16,6 @@
     "d2:distribution": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/03-tool-distribution.ts",
     "d2:mcp": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/04-mcp-integration.ts",
     "d2:builtins": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/05-builtin-tools.ts",
-    "d3:memory": "tsx --env-file-if-exists=.env src/Domain3_Claude_Code_Configuration_Workflows/01-claude-md-hierarchy.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
