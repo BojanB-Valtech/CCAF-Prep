@@ -94,6 +94,41 @@ getting picked up:
 { "claudeMdExcludes": ["**/monorepo/other-team/.claude/rules/**"] }
 ```
 
+### Precedence: three systems, and `~` is last in all of them
+
+Some practice material claims user-level config has the *highest* priority, then
+project, then project-local. That is backwards. Three different systems are in play
+and only two of them have precedence at all:
+
+| System | Precedence, highest → lowest |
+| --- | --- |
+| **Settings** `settings.json` | managed → `--settings` → `.claude/settings.local.json` → `.claude/settings.json` → `~/.claude/settings.json` |
+| **MCP servers** | managed → local → project → user → plugin → claude.ai connectors |
+| **CLAUDE.md memory** | none — concatenated, nothing overrides anything |
+
+```
+   SETTINGS + MCP                        CLAUDE.md MEMORY
+   ───────────────────────────           ───────────────────────────
+   managed            ▲ highest          managed        ┐
+   (--settings)       │                  user           │  all concatenated,
+   local              │                  project        │  root → cwd,
+   project            │                  local          │  no winner
+   user               ▼ lowest           subdirectory   ┘
+```
+
+The docs are explicit: *"the closer scope overrides the broader one in the order
+local, then project, then user."* For MCP, *"the entire server entry from that
+source is used; fields are not merged across scopes."*
+
+**Where the confusion comes from:** the memory scope table in §1 is ordered
+"broadest to most specific", which puts user *before* project. That is **load
+order**, not priority — and for memory, load order runs the opposite way to
+specificity anyway, since the last file read is the most specific one. Misread the
+table as a ranking and you land exactly on the wrong answer.
+
+The one true statement about high-priority config living outside the repo is
+**managed policy**, which is IT-deployed, not your home directory.
+
 ---
 
 ## 3. Diagnosing "it works for me"

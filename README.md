@@ -224,6 +224,16 @@ notes for 3.1 needed correcting or sharpening:
   for `/context` when the real question is "did this file load?". The
   `InstructionsLoaded` hook logs which files loaded and why, which is the tool
   for debugging path-scoped rules.
+- **Some practice material has precedence exactly backwards**, claiming
+  user-level config outranks project, which outranks project-local. Three
+  systems are involved and only two have precedence: settings resolve
+  managed -> `--settings` -> `.claude/settings.local.json` ->
+  `.claude/settings.json` -> `~/.claude/settings.json`; MCP servers resolve
+  managed -> local -> project -> user -> plugin -> connector; CLAUDE.md memory
+  has no precedence at all. In both ranked systems `~` is **lowest**. The
+  likely origin is the memory scope table, which is ordered
+  broadest-to-specific for *load order* and so puts user before project — read
+  as a ranking, it produces the wrong answer.
 
 Confirmed as written:
 
