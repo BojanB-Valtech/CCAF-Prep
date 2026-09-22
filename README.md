@@ -349,7 +349,7 @@ one pattern match nothing while the rule's others keep working; escape it as
 ### Task 3.4
 
 Checked against `code.claude.com/docs/en/permission-modes` and `/sub-agents`.
-Two corrections:
+One correction:
 
 - **Plan mode is not strictly read-only.** It is one of six *permission modes*,
   and it "runs shell commands to explore" — classifier-approved when auto mode
@@ -359,12 +359,6 @@ Two corrections:
   available"*, where they don't. The dependable guarantee is **no source edits
   until you approve a plan** — not "nothing can happen". For a hard guarantee,
   use sandboxing or deny rules, which apply in every mode.
-- **Explore and Plan are two different built-in agents.** The source notes name
-  only Explore. Plan mode delegates its research to the **Plan** subagent:
-  *"it delegates research to the Plan subagent so that exploration output stays
-  in a separate context window while the main conversation remains read-only."*
-  Both are read-only with Write and Edit denied.
-
 **The most useful thing in this task statement isn't in it:** *"Explore and Plan
 skip your CLAUDE.md files and the git status snapshot to keep research fast and
 inexpensive."* Everything from tasks 3.1 and 3.3 — the scope hierarchy, the
@@ -377,7 +371,14 @@ conversation unless the definition sets `omitClaudeMd`.
 Confirmed as written: plan mode for large-scale, multi-approach, architectural
 and multi-file work; direct execution for simple well-scoped changes; plan mode
 preventing costly rework; Explore isolating verbose discovery so only a summary
-returns.
+returns — "read-only tools; Write and Edit are denied", purpose "file
+discovery, code search, codebase exploration".
+
+Worth adding rather than correcting: plan mode's own researcher is the **Plan**
+subagent, a second read-only built-in with the same tool restrictions and the
+purpose "codebase research for planning" — *"it delegates research to the Plan
+subagent so that exploration output stays in a separate context window while
+the main conversation remains read-only."* The Opus cap is on Explore only.
 
 Adjacent: approving a plan "exits plan mode and switches the session to the
 permission mode each approve option describes", which *is* the exam's

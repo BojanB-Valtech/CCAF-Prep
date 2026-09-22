@@ -13,9 +13,9 @@ with a clear stack trace, adding a validation conditional); using Explore to pre
 context exhaustion during multi-phase tasks; combining plan mode for investigation with
 direct execution for implementation.
 
-> **Two corrections.** Plan mode is not strictly read-only (§1), and the agent that does
-> research *during plan mode* is the **Plan** subagent, not Explore — they are two
-> different built-ins (§4). Both are summarized at the end.
+> **One correction.** Plan mode is not strictly read-only (§1). Also worth knowing
+> before you rely on Explore: it and Plan **skip your CLAUDE.md files** (§4), so none
+> of the conventions from 3.1 and 3.3 reach them.
 
 ---
 
@@ -134,25 +134,27 @@ started, that's plan mode. If you'd only want them to review the diff, that's di
 
 ---
 
-## 4. Explore and Plan are two different agents
+## 4. The read-only researchers: Explore and Plan
 
-> ### ⚠ Correction — the material names only Explore
->
-> There are two read-only built-in subagents, and plan mode uses the second one:
->
-> | | Explore | Plan |
-> | --- | --- | --- |
-> | Purpose | "file discovery, code search, codebase exploration" | "codebase research for planning" |
-> | Tools | read-only; **Write and Edit are denied** | read-only; **Write and Edit are denied** |
-> | Model | inherits from the conversation, **capped at Opus** on the Claude API | inherits from the conversation |
-> | Invoked | when Claude needs to search or understand code without changing it | by plan mode, to research before presenting a plan |
->
-> > When you're in plan mode and Claude needs to understand your codebase, it delegates
-> > research to the **Plan** subagent so that exploration output stays in a separate
-> > context window while the main conversation remains read-only.
->
-> For the exam, "Explore isolates verbose discovery" is the expected answer and is
-> correct about the mechanism. Know that plan mode's own researcher is `Plan`.
+Explore is the one the exam names, and the mechanism it describes — isolating verbose
+discovery so only a summary returns — is exactly right. It has a sibling worth knowing,
+because **plan mode delegates to `Plan`, not to Explore**:
+
+| | Explore | Plan |
+| --- | --- | --- |
+| Purpose | "file discovery, code search, codebase exploration" | "codebase research for planning" |
+| Tools | read-only; **Write and Edit are denied** | read-only; **Write and Edit are denied** |
+| Model | inherits from the conversation, **capped at Opus** on the Claude API | inherits from the conversation |
+| Invoked | when Claude needs to search or understand code without changing it | by plan mode, to research before presenting a plan |
+
+> When you're in plan mode and Claude needs to understand your codebase, it delegates
+> research to the **Plan** subagent so that exploration output stays in a separate
+> context window while the main conversation remains read-only.
+
+The Opus cap is on Explore only — "so Explore never runs on a more expensive model than
+the one you already chose for the session". Both are among several built-ins; the
+others (`general-purpose`, `claude`, `statusline-setup`, `claude-code-guide`) are not
+read-only and aren't part of this task statement.
 
 ### Why delegate at all
 
@@ -244,14 +246,15 @@ Verified against `code.claude.com/docs/en/permission-modes` and `/sub-agents`.
    sessions with bypass permissions available"*. The reliable guarantee is "no source
    edits before you approve a plan", not "nothing can happen". For a hard guarantee,
    use sandboxing or deny rules.
-2. **Explore and Plan are two different built-in agents.** The material names only
-   Explore. Plan mode delegates its research to the **Plan** subagent. Both are
-   read-only with Write and Edit denied.
-
 Confirmed as written: plan mode for large-scale, multi-approach, architectural and
 multi-file work; direct execution for simple well-scoped changes; plan mode preventing
 costly rework; and Explore isolating verbose discovery so only a summary returns to the
-main conversation.
+main conversation — "read-only tools; Write and Edit are denied", purpose "file
+discovery, code search, codebase exploration".
+
+Worth adding rather than correcting: plan mode's own researcher is the **Plan**
+subagent, a second read-only built-in with the same tool restrictions and the purpose
+"codebase research for planning".
 
 Adjacent, not asked by 3.4, and the most practically important thing here: **Explore
 and Plan skip your CLAUDE.md files and the git status snapshot.** Conventions from
