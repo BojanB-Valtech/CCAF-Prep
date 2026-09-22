@@ -1,7 +1,9 @@
 # Sample configuration for Domain 3
 
-Worked examples for [3.1](../01-claude-md-hierarchy.md) (memory files and rules)
-and [3.2](../02-commands-and-skills.md) (commands and skills).
+Worked examples for [3.1](../01-claude-md-hierarchy.md) (memory files),
+[3.2](../02-commands-and-skills.md) (commands and skills),
+[3.3](../03-path-scoped-rules.md) (path-scoped rules), and
+[3.4](../04-plan-mode-vs-direct-execution.md) (plan mode settings).
 
 **Nothing here is live, on purpose.** Two different mechanisms had to be defused,
 and defusing them is itself a demonstration of §1 and §5:
@@ -13,6 +15,11 @@ and defusing them is itself a demonstration of §1 and §5:
   loads **on demand** — the moment Claude reads any file beside it — so an
   unsuffixed one here would become real instructions for anyone studying this
   directory. Drop the suffix when you copy them somewhere.
+- `settings/settings.json.example` carries a `.example` suffix for the same
+  reason as the CLAUDE.md files: `.claude/settings.json` is live configuration,
+  and `defaultMode: "plan"` would silently change how sessions in this repo
+  start. JSON has no comment syntax, so the annotations are `"//"`-prefixed
+  keys — valid JSON, ignored as unknown settings.
 - `commands/` and `skills/` keep their real filenames, which is safe for the
   same reason as the rules: discovery requires `.claude/commands/` and
   `.claude/skills/`. A `SKILL.md` outside those paths registers nothing — run
@@ -28,6 +35,8 @@ examples/
 │   └── deployment.md          # paths:     → loads on match
 ├── packages/api/
 │   └── CLAUDE.md.example      # subdirectory file: lazy, and uses @import
+├── settings/
+│   └── settings.json.example  # 3.4 — defaultMode: plan and its companions
 ├── rules/                     # 3.1, 3.3 — see the table below
 ├── commands/                  # 3.2 — a project-scoped slash command
 │   └── changelog-entry.md

@@ -1,0 +1,14 @@
+{
+  "//": "Real location: .claude/settings.json (committed, team-wide).",
+  "//defaultMode": "Task 3.4 — start every terminal session in plan mode. Sensible for a repo where changes are usually architectural. Shift+Tab still leaves it, and the VS Code extension ignores this key: set claudeCode.initialPermissionMode there instead.",
+  "defaultMode": "plan",
+
+  "//useAutoModeDuringPlan": "Default true. The classifier reviews shell commands during planning instead of prompting you. Set false to be asked for anything outside the read-only set.",
+  "useAutoModeDuringPlan": true,
+
+  "//showClearContextOnPlanAccept": "Adds an approve-and-clear-context option when accepting a plan, so implementation starts on a clean window carrying only the plan. Worth it after an expensive investigation.",
+  "showClearContextOnPlanAccept": true,
+
+  "//claudeMdExcludes": "Task 3.1 — skip ancestor memory files from other teams in a monorepo. Arrays merge across settings layers.",
+  "claudeMdExcludes": []
+}

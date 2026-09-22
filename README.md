@@ -89,7 +89,8 @@ will get `.ts` files in this same directory.
 | `01-claude-md-hierarchy.md` | 3.1 | The four memory scopes and their load order; why concatenation is not override; where to put an instruction so teammates get it; `@import` rules and the four-hop limit; splitting a monolith into path-scoped `.claude/rules/`; `/memory` vs. `/context` |
 | `02-commands-and-skills.md` | 3.2 | Commands and skills as one mechanism since v2.1.3; project vs. personal scoping; the full `SKILL.md` frontmatter reference; `context: fork` isolation and its cost; `allowed-tools` vs. `disallowed-tools`; argument placeholders; skill vs. CLAUDE.md vs. rule |
 | `03-path-scoped-rules.md` | 3.3 | When a `paths:` rule fires and why reading is the trigger; glob semantics, brace-expansion budget, and the invalid-`[` gotcha; why a glob beats a subdirectory CLAUDE.md for cross-cutting conventions; a decision tree and debugging checklist |
-| `examples/` | 3.1, 3.2, 3.3 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments; six rule files covering unconditional, subtree, and cross-directory `paths:` scoping |
+| `04-plan-mode-vs-direct-execution.md` | 3.4 | Plan mode as one of six permission modes and what it really blocks; entering, approving, and the `Ctrl+G` edit; a decision tree for plan vs. direct; Explore *and* Plan as two read-only built-ins that skip your CLAUDE.md |
+| `examples/` | 3.1–3.4 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments; six rule files covering unconditional, subtree, and cross-directory `paths:` scoping; an annotated `settings.json` for plan-mode defaults |
 
 ### Shared
 
@@ -344,6 +345,47 @@ CLI at startup). A `[` that can't be parsed as a bracket expression makes that
 one pattern match nothing while the rule's others keep working; escape it as
 `\[`. Rules are discovered recursively, so nested directories work, and
 `~/.claude/rules/` is the user-level equivalent.
+
+### Task 3.4
+
+Checked against `code.claude.com/docs/en/permission-modes` and `/sub-agents`.
+Two corrections:
+
+- **Plan mode is not strictly read-only.** It is one of six *permission modes*,
+  and it "runs shell commands to explore" — classifier-approved when auto mode
+  is available and `useAutoModeDuringPlan` is on (the default), otherwise
+  prompting for anything outside the built-in read-only set. Edits stay blocked
+  *"except in interactive terminal sessions with bypass permissions
+  available"*, where they don't. The dependable guarantee is **no source edits
+  until you approve a plan** — not "nothing can happen". For a hard guarantee,
+  use sandboxing or deny rules, which apply in every mode.
+- **Explore and Plan are two different built-in agents.** The source notes name
+  only Explore. Plan mode delegates its research to the **Plan** subagent:
+  *"it delegates research to the Plan subagent so that exploration output stays
+  in a separate context window while the main conversation remains read-only."*
+  Both are read-only with Write and Edit denied.
+
+**The most useful thing in this task statement isn't in it:** *"Explore and Plan
+skip your CLAUDE.md files and the git status snapshot to keep research fast and
+inexpensive."* Everything from tasks 3.1 and 3.3 — the scope hierarchy, the
+`.claude/rules/` conventions — does not reach these two agents, so a rule
+saying "Vitest, never Jest" won't stop Explore reporting the Jest config as
+authoritative. The docs' fix is to restate critical instructions in the
+delegating prompt. Custom subagents differ: they load CLAUDE.md like the main
+conversation unless the definition sets `omitClaudeMd`.
+
+Confirmed as written: plan mode for large-scale, multi-approach, architectural
+and multi-file work; direct execution for simple well-scoped changes; plan mode
+preventing costly rework; Explore isolating verbose discovery so only a summary
+returns.
+
+Adjacent: approving a plan "exits plan mode and switches the session to the
+permission mode each approve option describes", which *is* the exam's
+"plan for investigation, execute directly" — it's the built-in transition, not
+a workflow you assemble. `Ctrl+G` opens a plan in your editor before you accept
+it, and `showClearContextOnPlanAccept` adds an approve-and-clear-context
+option. Explore's model is capped at Opus on the Claude API, and Claude picks a
+thoroughness level of `quick`, `medium`, or `very thorough`.
 
 Also worth knowing, though outside what 3.1 asks: a repository's `AGENTS.md`
 can stand in for `CLAUDE.md`, and by default Claude reads it *only* when there
