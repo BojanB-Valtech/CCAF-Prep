@@ -196,6 +196,48 @@ Both clear when you send your next message, even though the skill content stays 
 context. Invoking the skill again re-applies them. `disallowed-tools` can't remove
 `EndConversation` while any other tool remains.
 
+### "But unlisted tools don't get auto-approved — isn't that a restriction?"
+
+No, and the reason is worth being precise about: **`allowed-tools` only ever adds.
+It never subtracts.**
+
+"Restrict" implies a baseline of *everything runs freely* that then gets narrowed.
+That baseline doesn't exist. The real baseline is your permission configuration —
+*"your permission settings still govern tools that are not listed"* — and the field
+layers a temporary allow on top of it for the listed tools only.
+
+| Tool | Without the skill | With `allowed-tools: Write, Read, Glob` |
+| --- | --- | --- |
+| `Write` | prompts | **runs, no prompt** |
+| `Glob` | prompts | **runs, no prompt** |
+| `Bash` | prompts | prompts — *unchanged* |
+| `Bash`, with an allow rule in settings | runs silently | runs silently — *unchanged* |
+
+Nothing in the right-hand column is more restricted than the left. `Bash` is not
+gated *by the skill*; it is gated by whatever gated it already.
+
+Which is why "it would still prompt" is not prevention:
+
+1. **The gate isn't new.** Omitting `Bash` doesn't create a prompt, it just declines
+   to remove one.
+2. **A prompt can be approved.** That's a speed bump, not a block.
+3. **It may not prompt at all** — with an allow rule, in `acceptEdits` mode, or in a
+   headless `-p` run, nobody is there to say no.
+4. **The tool stays in Claude's pool**, so it remains something Claude reaches for.
+
+`disallowed-tools` differs in kind, not degree: the tool leaves the available pool,
+so it is never chosen.
+
+Scope, if you want the effect to outlast one turn: allow rules in your permission
+settings pre-approve for the whole session, and deny rules block across all skills
+and prompts.
+
+> **Security note.** Workspace trust does *not* gate `allowed-tools`. A project skill's
+> grant applies whenever the skill is invoked, "including in a `-p` run in a folder
+> you've never trusted" — so a skill checked into a repository can grant itself broad
+> tool access. Review the `allowed-tools` of any skill you pull from a repo before
+> running Claude Code there.
+
 ### This is the same trap as Domain 1
 
 [Domain 1 notes](../../README.md#verified-behaviour-notes--domain-1-sdk-03278), verified

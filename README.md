@@ -267,6 +267,12 @@ needed correcting:
   does not restrict which tools are available: every tool remains callable**."
   The restricting field is **`disallowed-tools`** — "tools removed from Claude's
   available pool while this skill is active". Both clear on your next message.
+  The field only ever *adds*: unlisted tools are not denied and not newly gated,
+  they keep whatever permission they already had, so "it would still prompt" is
+  not prevention — a prompt can be approved, and in `acceptEdits` or a headless
+  `-p` run there is no prompt at all. Note too that workspace trust does not
+  gate this field, so a skill checked into a repo can grant itself broad tool
+  access; review a repo's skill `allowed-tools` before running Claude Code in it.
 - **`argument-hint` does not prompt.** It is a display string shown during `/`
   autocomplete. Invoking with no arguments prompts nothing: indexed placeholders
   stay literal and named ones expand empty. Use `AskUserQuestion` in the skill
