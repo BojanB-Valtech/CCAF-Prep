@@ -46,6 +46,13 @@ const testRunnerAgent: AgentDefinition = {
  * allowedTools omitted Task/Agent still spawned subagents. To actually
  * prevent delegation, use `disallowedTools: ["Agent"]`, which removes the
  * tool from the model's context entirely.
+ *
+ * Availability has its own option: `tools` (sdk.d.ts:1568) is the positive
+ * list — a `string[]`, `[]` to disable every built-in, or
+ * `{ type: "preset", preset: "claude_code" }`. `allowedTools`' own doc comment
+ * redirects there: "To restrict which tools are available, use the `tools`
+ * option instead." So `tools` sets the base set, `disallowedTools` subtracts
+ * from it, and `allowedTools` pre-approves whatever survives.
  */
 export const subagentOrchestrationOptions: Options = {
   allowedTools: ["Read", "Grep", "Glob", "Task"],

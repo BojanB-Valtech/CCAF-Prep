@@ -254,6 +254,12 @@ and a skill's `allowed-tools`/`disallowed-tools` frontmatter. **Allow-lists pre-
 deny-lists gate.** If a question pairs "restrict", "prevent", or "block" with an
 allow-list, the allow-list is the wrong instrument.
 
+Where the two surfaces stop matching: the Agent SDK has a third option, `tools`, which
+*is* a positive availability list (`[]` disables every built-in). Skill frontmatter has
+no equivalent — `disallowed-tools` is its only gate. So "use an allow-list to restrict"
+is wrong for a skill unconditionally, and wrong for the SDK only if the allow-list in
+question is `allowedTools`.
+
 > **Why the exam says otherwise:** this isn't out-of-date material. Anthropic's own
 > `plugin-dev` frontmatter reference still describes `allowed-tools` as
 > *"Restrict or specify which tools command can use"* with the advice to *"be as

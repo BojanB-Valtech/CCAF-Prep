@@ -33,8 +33,9 @@ const verifiedCustomers = new Set<string>();
  * PreToolUse hook: blocks process_refund until get_customer verified the customer.
  *
  * Typed as the NARROW input (PreToolUseHookInput), not the `HookInput` union:
- * that union has ~30 members and no common `tool_name`, so annotating with it
- * does not compile.
+ * that union has 33 members and no common `tool_name`, so annotating with it
+ * does not compile. `PostToolUseFailureHookInput` and `PostToolBatchHookInput`
+ * are immediate neighbours of the one you usually want.
  */
 export async function requireVerifiedCustomerHook(input: PreToolUseHookInput): Promise<HookJSONOutput> {
   if (input.tool_name !== "process_refund") return { continue: true };

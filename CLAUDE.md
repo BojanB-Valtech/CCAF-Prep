@@ -57,11 +57,11 @@ Both are used in this repo and should not be conflated:
 `README.md` carries the full list; these are the ones that bite while editing code:
 
 - The options type is exported as **`Options`**, not `ClaudeAgentOptions`.
-- Hook handlers must take the narrow input type (**`PreToolUseHookInput`** / **`PostToolUseHookInput`**). The `HookInput` union has ~30 members and no common `tool_name`/`tool_input`/`tool_response`.
+- Hook handlers must take the narrow input type (**`PreToolUseHookInput`** / **`PostToolUseHookInput`**). The `HookInput` union has 33 members and no common `tool_name`/`tool_input`/`tool_response`, and `PostToolUseFailureHookInput`/`PostToolBatchHookInput` sit right next to the one you want.
 - `HookJSONOutput` is itself a union (sync | async); only the sync arm has `hookSpecificOutput`, so narrow with `"hookSpecificOutput" in out` before reading it.
 - The PostToolUse rewrite field is **`updatedToolOutput`**, not `updatedToolResponse`.
 - The spawn tool arrives as a `tool_use` block named **`"Agent"`**, not `"Task"` (the exam guide still says "Task tool"; same mechanism).
-- `allowedTools` is an **auto-approve list**, not an availability gate. `disallowedTools: ["Agent"]` is what actually removes spawning.
+- `allowedTools` is an **auto-approve list**, not an availability gate. `disallowedTools: ["Agent"]` is what actually removes spawning. The positive availability list is a third option, **`tools`** (`string[]`, `[]` to disable all built-ins, or `{ type: "preset", preset: "claude_code" }`) — `tools` sets the base set, `disallowedTools` subtracts, `allowedTools` pre-approves.
 
 When a claim like these changes, re-verify against `node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts` and update the README list — these notes are load-bearing study material, not incidental comments.
 

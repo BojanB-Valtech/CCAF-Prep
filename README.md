@@ -1,10 +1,15 @@
 # Claude Certified Architect — Foundations examples
 
-Runnable, heavily annotated TypeScript covering the exam's task statements.
-One file per task statement, each independently runnable, each labeled with
-the "Knowledge tested" / "Skills tested" notes from the exam guide. Claims about
-SDK and protocol behaviour are verified against the installed SDK and the
-published specs, and the corrections are recorded below.
+Study material for the exam's task statements, one file per statement, each
+labeled with the "Knowledge tested" / "Skills tested" notes from the exam guide.
+Domains 1 and 2 are runnable, heavily annotated TypeScript; Domain 3 is prose
+with diagrams and inert sample config, because configuring Claude Code has no
+API behaviour to observe. Claims about SDK and protocol behaviour are verified
+against the installed SDK and the published specs, and the corrections are
+recorded below.
+
+**Coverage is partial: 18 of the exam's 30 task statements.** Domains 4 and 5
+are not written yet — see the blueprint below.
 
 ## Setup
 
@@ -41,6 +46,39 @@ prompt construction, the resume-vs-fresh heuristic) and always run.
 Every module also exports its building blocks, so pieces can be imported
 from a scratch file and run with `npx tsx <file>` — importing never fires
 an API call, since each `main()` sits behind an entrypoint guard.
+
+## Exam blueprint
+
+From the official *Claude Certified Architect – Foundations Exam Guide*,
+version 1.0, effective July 2026. Re-check it against a current guide before
+trusting the numbers.
+
+| Item | Value |
+| --- | --- |
+| Exam code | CCAR-F |
+| Items | 60, multiple-choice and multiple-response (each item states how many to select) |
+| Structure | 4 scenarios drawn from a bank of 6 |
+| Time | 120 minutes |
+| Passing score | Scaled 720 on a 100–1,000 scale |
+| Validity | 12 months from award |
+| Reporting | Pass/fail with scaled score, plus percent-correct by domain |
+
+| # | Content domain | Weight | Task statements | In this repo |
+| --- | --- | --- | --- | --- |
+| 1 | Agentic Architecture & Orchestration | 27% | 1.1–1.7 | yes |
+| 2 | Tool Design & MCP Integration | 18% | 2.1–2.5 | yes |
+| 3 | Claude Code Configuration & Workflows | 20% | 3.1–3.6 | yes |
+| 4 | Prompt Engineering & Structured Output | 20% | 4.1–4.6 | **not yet** |
+| 5 | Context Management & Reliability | 15% | 5.1–5.6 | **not yet** |
+
+The two uncovered domains are **35% of the exam**, so this repo is not a
+sufficient revision source on its own yet. When they are added, Domain 4 is
+code-demonstrable throughout (`tool_use` with JSON schemas, `tool_choice`
+forcing, retry-with-error-feedback, the Message Batches API) and gets `.ts`
+files; Domain 5 splits per task statement, `.ts` where behaviour is observable
+(5.1 case-facts block, 5.3 structured error propagation, 5.6 claim-source
+provenance) and `.md` where the material is judgement (5.2 escalation triggers,
+5.4 large-codebase exploration, 5.5 confidence calibration).
 
 ## Layout
 
@@ -119,6 +157,15 @@ Measured against the live stream and against `sdk.d.ts`, not assumed:
   auto-approve list; it controls permission prompts, not availability.
 - **`disallowedTools: ["Agent"]` does gate it** — the tool leaves the model's
   context and the coordinator cannot delegate at all.
+- **Three options, not two.** Alongside the two measured above, `Options` also
+  carries **`tools`** (`sdk.d.ts:1568`), the *positive* availability list:
+  `string[]`, or `[]` to disable every built-in, or
+  `{ type: "preset", preset: "claude_code" }` for the defaults. The
+  `allowedTools` doc comment points at it directly — *"To restrict which tools
+  are available, use the `tools` option instead."* So `tools` sets the base set,
+  `disallowedTools` subtracts from it, and `allowedTools` pre-approves what
+  survives. Reach for `disallowedTools` to remove one tool from the defaults and
+  for `tools` to name a small set from scratch.
 - Subagent tools need auto-approval too. With only `Task` allowed, subagents'
   `WebSearch` calls were denied (nothing can answer a prompt non-interactively)
   and they reported back empty-handed.
@@ -130,9 +177,15 @@ Measured against the live stream and against `sdk.d.ts`, not assumed:
 - Type names that are easy to get wrong: the options type is exported as
   **`Options`** (not `ClaudeAgentOptions`); hook handlers must take the narrow
   input type (**`PreToolUseHookInput`** / **`PostToolUseHookInput`**) because
-  the `HookInput` union has ~30 members and no common `tool_name`; and the
+  the `HookInput` union has 33 members and no common `tool_name`; and the
   PostToolUse rewrite field is **`updatedToolOutput`**, not
-  `updatedToolResponse`.
+  `updatedToolResponse`. `PostToolUseHookInput` also sits next to
+  `PostToolUseFailureHookInput` and `PostToolBatchHookInput` in that union, so
+  picking the wrong neighbour type-checks and then never fires.
+- Re-verified against 0.3.278 when this pass was written: `Options`,
+  `PreToolUseHookInput`/`PostToolUseHookInput`, the sync|async `HookJSONOutput`
+  split and `updatedToolOutput` all still hold. The one addition was `tools`
+  above; the one correction was the union's member count.
 
 ## Verified behaviour notes — Domain 2
 
