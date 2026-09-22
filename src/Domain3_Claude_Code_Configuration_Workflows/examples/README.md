@@ -28,6 +28,7 @@ examples/
 │   └── deployment.md          # paths:     → loads on match
 ├── packages/api/
 │   └── CLAUDE.md.example      # subdirectory file: lazy, and uses @import
+├── rules/                     # 3.1, 3.3 — see the table below
 ├── commands/                  # 3.2 — a project-scoped slash command
 │   └── changelog-entry.md
 └── skills/                    # 3.2 — SKILL.md frontmatter in practice
@@ -35,5 +36,18 @@ examples/
     └── scaffold-endpoint/SKILL.md # named arguments + allowed-tools
 ```
 
+## The rule files
+
+| File | `paths:` | Demonstrates |
+| --- | --- | --- |
+| `code-style.md` | *none* | unconditional — loads at launch, same priority as `.claude/CLAUDE.md` |
+| `testing.md` | `**/*.test.ts`, `tests/**/*` | two patterns on one rule |
+| `api-conventions.md` | `src/api/**/*.ts`, `packages/api/src/**/*.{ts,tsx}` | brace expansion |
+| `deployment.md` | `infra/**/*`, `*.Dockerfile` | subtree plus a root-only pattern |
+| `terraform.md` | `terraform/**/*` | task 3.3's worked example — scoping by subtree |
+| `react-tests.md` | `**/*.test.tsx` | task 3.3's other example — scoping by *type*, across every directory |
+
 To see the real mechanism, copy `rules/` to `.claude/rules/` in a scratch project,
-open a file that matches one of the `paths:` globs, and run `/context`.
+open a file that matches one of the `paths:` globs, and run `/context`. The rule is
+legitimately absent until Claude reads a matching file — that is the feature, and it
+is why `/context` before reading anything proves nothing.

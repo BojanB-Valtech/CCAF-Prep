@@ -88,7 +88,8 @@ will get `.ts` files in this same directory.
 | --- | --- | --- |
 | `01-claude-md-hierarchy.md` | 3.1 | The four memory scopes and their load order; why concatenation is not override; where to put an instruction so teammates get it; `@import` rules and the four-hop limit; splitting a monolith into path-scoped `.claude/rules/`; `/memory` vs. `/context` |
 | `02-commands-and-skills.md` | 3.2 | Commands and skills as one mechanism since v2.1.3; project vs. personal scoping; the full `SKILL.md` frontmatter reference; `context: fork` isolation and its cost; `allowed-tools` vs. `disallowed-tools`; argument placeholders; skill vs. CLAUDE.md vs. rule |
-| `examples/` | 3.1, 3.2 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments |
+| `03-path-scoped-rules.md` | 3.3 | When a `paths:` rule fires and why reading is the trigger; glob semantics, brace-expansion budget, and the invalid-`[` gotcha; why a glob beats a subdirectory CLAUDE.md for cross-cutting conventions; a decision tree and debugging checklist |
+| `examples/` | 3.1, 3.2, 3.3 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments; six rule files covering unconditional, subtree, and cross-directory `paths:` scoping |
 
 ### Shared
 
@@ -311,6 +312,38 @@ on-demand vs. CLAUDE.md as always-loaded.
 
 Adjacent, not asked by 3.2: `$N` argument placeholders are **zero-based**, so
 `$0` is the first argument and `$1` the second — the reverse of shell.
+
+### Task 3.3
+
+Checked against `code.claude.com/docs/en/memory` and `/debug-your-config`. One
+correction:
+
+- **The trigger is reading a matching file, not editing it.** The source notes
+  say path-scoped rules "load only when editing matching files"; the docs say
+  they "trigger when Claude **reads** files matching the pattern, not on every
+  tool use." Usually the same thing, since `Edit` requires a prior `Read` — but
+  they diverge on **file creation**. Claude writing `terraform/vpc.tf` from
+  scratch never reads it, so a rule scoped to `terraform/**/*` may not be in
+  context for the file it exists to govern. The docs state the parallel case for
+  subdirectory CLAUDE.md explicitly: they load "when Claude reads a file in that
+  directory with the Read tool, not at launch and **not when writing or creating
+  files there**." A convention that must hold for *new* files needs a pointer
+  from CLAUDE.md rather than a bare path-scoped rule.
+
+Confirmed as written: `paths` frontmatter with globs for conditional
+activation; conditional loading cutting irrelevant context; and globs beating
+directory-level CLAUDE.md for conventions spanning directories. One reason the
+notes omit: a subdirectory CLAUDE.md also fires for *non-matching* files in the
+same directory, so location-scoping is coarser than it looks — reading
+`Button.tsx` loads the rules meant for `Button.test.tsx`.
+
+Adjacent, not asked by 3.3: a rule's `paths` list shares a budget of **1,000
+expanded patterns and 4 MiB**, and a pattern exceeding it is used unexpanded so
+its literal braces match nothing (before v2.1.217 this stalled or crashed the
+CLI at startup). A `[` that can't be parsed as a bracket expression makes that
+one pattern match nothing while the rule's others keep working; escape it as
+`\[`. Rules are discovered recursively, so nested directories work, and
+`~/.claude/rules/` is the user-level equivalent.
 
 Also worth knowing, though outside what 3.1 asks: a repository's `AGENTS.md`
 can stand in for `CLAUDE.md`, and by default Claude reads it *only* when there
