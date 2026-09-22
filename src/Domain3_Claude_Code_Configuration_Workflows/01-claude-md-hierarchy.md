@@ -47,18 +47,28 @@ specific instruction is the last thing Claude reads.
   └──────────────────────────────────────────────────────────────┘
 ```
 
-| Scope | Location | Shared with | Loads |
-| --- | --- | --- | --- |
-| Managed policy | see diagram | everyone on the machine (MDM / Group Policy / Ansible) | launch |
-| User | `~/.claude/CLAUDE.md` | just you, all projects | launch |
-| Project | `./CLAUDE.md` or `./.claude/CLAUDE.md` | the team, via git | launch |
-| Local | `./CLAUDE.local.md` | just you, this project (gitignore it) | launch |
-| Subdirectory | `<pkg>/CLAUDE.md` | the team, via git | on demand |
+The table as the docs give it:
+
+| Scope | Location | Purpose | Use case examples | Shared with |
+| --- | --- | --- | --- | --- |
+| **Managed policy** | • macOS: `/Library/Application Support/ClaudeCode/CLAUDE.md`<br>• Linux and WSL: `/etc/claude-code/CLAUDE.md`<br>• Windows: `C:\Program Files\ClaudeCode\CLAUDE.md` | Organization-wide instructions managed by IT/DevOps | Company coding standards, security policies, compliance requirements | All users in organization |
+| **User instructions** | `~/.claude/CLAUDE.md` | Personal preferences for all projects | Code styling preferences, personal tooling shortcuts | Just you (all projects) |
+| **Project instructions** | `./CLAUDE.md` or `./.claude/CLAUDE.md`. See [AGENTS.md](#adjacent-not-asked-by-31) for when `./AGENTS.md` loads instead of or alongside them | Team-shared instructions for the project | Project architecture, coding standards, common workflows | Team members via source control |
+| **Local instructions** | `./CLAUDE.local.md` | Personal project-specific preferences; add to `.gitignore` | Your sandbox URLs, preferred test data | Just you (current project) |
 
 Managed policy is the only one `claudeMdExcludes` cannot skip.
 
-> **Subdirectory is not a fifth scope.** It's the same project scope with different
-> load *timing*. That timing is the whole point — see §5.
+### Load timing
+
+All four rows above load **at launch**. A fifth kind of file does not:
+
+| | Location | Shared with | Loads |
+| --- | --- | --- | --- |
+| **Subdirectory** | `<pkg>/CLAUDE.md`, `<pkg>/.claude/CLAUDE.md`, `<pkg>/CLAUDE.local.md` | the team, via source control | **on demand** — when Claude reads a file in that directory |
+
+> **Subdirectory is not a fifth scope.** It's the same project (or local) scope with
+> different load *timing*. That timing is the whole point — see §5. Note the trigger
+> is the **Read tool**, not writing or creating a file there.
 
 ---
 
