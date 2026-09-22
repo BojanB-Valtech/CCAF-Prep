@@ -91,7 +91,8 @@ will get `.ts` files in this same directory.
 | `03-path-scoped-rules.md` | 3.3 | When a `paths:` rule fires and why reading is the trigger; glob semantics, brace-expansion budget, and the invalid-`[` gotcha; why a glob beats a subdirectory CLAUDE.md for cross-cutting conventions; a decision tree and debugging checklist |
 | `04-plan-mode-vs-direct-execution.md` | 3.4 | Plan mode as one of six permission modes and what it really blocks; entering, approving, and the `Ctrl+G` edit; a decision tree for plan vs. direct; Explore *and* Plan as two read-only built-ins that skip your CLAUDE.md |
 | `05-iterative-refinement.md` | 3.5 | Examples over prose and what makes a set good; tests as the check that closes the loop, and four levels of gating; the documented interview prompt clause by clause; batching interacting fixes, and the two-correction hard stop |
-| `examples/` | 3.1–3.5 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments; six rule files covering unconditional, subtree, and cross-directory `paths:` scoping; an annotated `settings.json` for plan-mode defaults; three prompt patterns |
+| `06-cicd-integration.md` | 3.6 | `-p` mechanics, exit codes and permission modes for unattended runs; `--output-format json` + `--json-schema` and the `structured_output` field; the `--bare` vs. CLAUDE.md tension; why a second instance reviews better; avoiding duplicate findings and duplicate tests |
+| `examples/` | 3.1–3.6 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments; six rule files covering unconditional, subtree, and cross-directory `paths:` scoping; an annotated `settings.json` for plan-mode defaults; three prompt patterns; a CI review script with a findings JSON Schema and a reference GitHub Actions workflow |
 
 ### Shared
 
@@ -424,6 +425,50 @@ with an end-to-end verification step. Verification escalates from a prompt, to a
 reviewer asked to find gaps will find some even when the work is sound, so scope
 it to correctness rather than style. A performance requirement only gates
 anything if written as an assertion (`p99 < 200ms`), not a note.
+
+### Task 3.6
+
+Verified against `claude --help` on the **installed v2.1.268**, plus
+`code.claude.com/docs/en/headless` and `/best-practices`. One correction:
+
+- **CLAUDE.md is the mechanism, but the flag the docs recommend for CI turns it
+  off.** The exam presents CLAUDE.md as how CI-invoked Claude Code gets project
+  context, and in a plain `-p` run that holds — *"Without it, `claude -p` loads
+  the same context an interactive session would."* But the docs' CI advice is
+  *"In CI or other scripted environments, add `--bare` so Claude Code starts
+  without loading the host's hooks, plugins, auto memory, or `CLAUDE.md`"*, and
+  `--help` confirms `--bare` skips "CLAUDE.md auto-discovery". The docs add
+  that `--bare` "is the recommended mode for scripted and SDK calls, and will
+  become the default for `-p` in a future release." Answer CLAUDE.md on the
+  exam. In a real pipeline, either drop `--bare` and accept host-config
+  leakage, or keep it and pass context via `--append-system-prompt-file`.
+
+Confirmed as written: `-p` / `--print` for non-interactive runs;
+`--output-format json` with `--json-schema` for machine-parseable findings —
+both present on v2.1.268, with `--json-schema` documented as `--print`-only;
+CLAUDE.md carrying testing standards, fixtures and review criteria; and
+independent review beating self-review — *"A fresh context improves code review
+since Claude won't be biased toward code it just wrote"*, because a fresh
+reviewer *"sees only the diff and the criteria you give it, not the reasoning
+that produced the change."*
+
+Adjacent, not asked by 3.6, and the one most likely to cost an hour:
+**`--json-schema` output lands in `structured_output`, not `result`.** An
+invalid schema now errors out with `Error: --json-schema is not a valid JSON
+Schema`, but **before v2.1.205 it was silently ignored and you got unstructured
+text**. The `format` keyword is accepted but not enforced. `-p` exits 0 /
+non-zero, 143 on SIGTERM, reads stdin up to 10 MB, and starts in **Manual**
+permission mode on every plan — `--permission-mode dontAsk` and
+`--permission-prompts none` are the locked-down-CI options. With
+`--output-format json` the payload also carries `total_cost_usd`.
+
+**Security, and it compounds with the 3.2 finding:** without `--bare`, a `-p`
+session *"runs the hooks in a project's `.claude/settings.json` and connects the
+servers in its `.mcp.json`, even in a folder you've never trusted"*, with no
+workspace-trust dialog and no per-server approval. A CI job checking out a fork
+PR therefore executes that branch's hook configuration — and a checked-in
+skill's `allowed-tools` grant likewise ignores workspace trust. Run untrusted
+code with `--bare` and add back only what you name.
 
 Also worth knowing, though outside what 3.1 asks: a repository's `AGENTS.md`
 can stand in for `CLAUDE.md`, and by default Claude reads it *only* when there

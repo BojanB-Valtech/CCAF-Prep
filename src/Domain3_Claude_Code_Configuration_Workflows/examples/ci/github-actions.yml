@@ -1,0 +1,38 @@
+# Task 3.6 — reference workflow. Real location: .github/workflows/claude-review.yml
+#
+# Kept as a plain file here so nothing in this study repo runs it.
+name: Claude review
+
+on:
+  pull_request:
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read        # least privilege: read the diff...
+      pull-requests: write  # ...and post comments. Nothing else.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # review.sh needs history to diff against the base
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Review
+        env:
+          # A repository secret, never a literal. Rotate on exposure.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./ci/review.sh "${{ github.event.pull_request.number }}"
+
+      - name: Post findings
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          jq -c '.[]' findings.json | while read -r f; do
+            gh pr comment "${{ github.event.pull_request.number }}" \
+              --body "$(jq -r '"**\(.severity)** · \(.category)\n\n\(.file):\(.line) — \(.summary)"' <<<"$f")"
+          done

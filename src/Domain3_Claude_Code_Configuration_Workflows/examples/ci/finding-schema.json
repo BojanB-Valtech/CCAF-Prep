@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "severity": { "type": "string", "enum": ["blocker", "major", "minor"] },
+          "category": {
+            "type": "string",
+            "enum": ["correctness", "error-handling", "performance", "security"]
+          },
+          "summary": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["new", "unaddressed"],
+            "description": "unaddressed = reported on an earlier run and still present"
+          }
+        },
+        "required": ["file", "line", "severity", "category", "summary", "status"]
+      }
+    }
+  },
+  "required": ["findings"]
+}

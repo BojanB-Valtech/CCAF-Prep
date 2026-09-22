@@ -4,7 +4,8 @@ Worked examples for [3.1](../01-claude-md-hierarchy.md) (memory files),
 [3.2](../02-commands-and-skills.md) (commands and skills),
 [3.3](../03-path-scoped-rules.md) (path-scoped rules), and
 [3.4](../04-plan-mode-vs-direct-execution.md) (plan mode settings), and
-[3.5](../05-iterative-refinement.md) (prompt patterns).
+[3.5](../05-iterative-refinement.md) (prompt patterns), and
+[3.6](../06-cicd-integration.md) (CI scripts and workflow).
 
 **Nothing here is live, on purpose.** Two different mechanisms had to be defused,
 and defusing them is itself a demonstration of §1 and §5:
@@ -16,6 +17,9 @@ and defusing them is itself a demonstration of §1 and §5:
   loads **on demand** — the moment Claude reads any file beside it — so an
   unsuffixed one here would become real instructions for anyone studying this
   directory. Drop the suffix when you copy them somewhere.
+- `ci/github-actions.yml` is not under `.github/workflows/`, so this repo never
+  runs it. `review.sh` is executable and syntax-checked but expects `gh` and a
+  real PR number.
 - `settings/settings.json.example` carries a `.example` suffix for the same
   reason as the CLAUDE.md files: `.claude/settings.json` is live configuration,
   and `defaultMode: "plan"` would silently change how sessions in this repo
@@ -36,6 +40,7 @@ examples/
 │   └── deployment.md          # paths:     → loads on match
 ├── packages/api/
 │   └── CLAUDE.md.example      # subdirectory file: lazy, and uses @import
+├── ci/                        # 3.6 — review script, JSON Schema, workflow
 ├── prompts/                   # 3.5 — prompt patterns, not config; nothing loads these
 │   ├── examples-over-prose.md
 │   ├── interview.md
