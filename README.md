@@ -30,6 +30,8 @@ npm run d2:distribution    # 2.3  scoped tool access, tool_choice            [AP
 npm run d2:mcp             # 2.4  server scoping, ${VAR} expansion, resources
 npm run d2:builtins        # 2.5  Grep/Glob/Read/Write/Edit selection
 
+npm run d3:memory          # 3.1  CLAUDE.md hierarchy, @import, .claude/rules/
+
 npm run typecheck
 ```
 
@@ -71,6 +73,15 @@ an API call, since each `main()` sits behind an entrypoint guard.
 | `03-tool-distribution.ts` | 2.3 | Scoped tool sets per role vs. the kitchen sink; an audit for over-provisioning and cross-specialization; `fetch_url` replaced by a validating `load_document`; the four `tool_choice` variants and forcing a first step |
 | `04-mcp-integration.ts` | 2.4 | The three config scopes; `${VAR}` expansion and which names are blocked; the shared tool pool; MCP descriptions competing with built-ins; resources vs. tools |
 | `05-builtin-tools.ts` | 2.5 | Grep vs. Glob; Edit vs. Edit+`replace_all` vs. Read+Write; incremental exploration; tracing aliased re-exports |
+| `index.ts` | — | Re-exports everything |
+
+### Domain 3 — Claude Code Configuration & Workflows
+
+`src/Domain3_Claude_Code_Configuration_Workflows/`
+
+| File | Task | What it demonstrates |
+| --- | --- | --- |
+| `01-claude-md-hierarchy.ts` | 3.1 | The four memory scopes and their load order; reconstructing what is in context for a given cwd; diagnosing an instruction that never reaches teammates; `@import` scanning and the four-hop limit; splitting a monolith into path-scoped `.claude/rules/`; `/memory` vs. `/context` |
 | `index.ts` | — | Re-exports everything |
 
 ### Shared
@@ -174,6 +185,64 @@ One place the exam answer and the shipped tool differ: for a non-unique `Edit`
 anchor the exam's fallback is Read + Write, and that is the answer to give. The
 Edit tool as shipped also takes `replace_all: true`, and requires the file to
 have been Read earlier in the session before it will edit at all.
+
+## Verified behaviour notes — Domain 3
+
+Checked against `code.claude.com/docs/en/memory`. Four things in the source
+notes for 3.1 needed correcting or sharpening:
+
+- **The hierarchy has four scopes, not three.** Above user-level sits a
+  managed-policy `CLAUDE.md` (macOS `/Library/Application Support/ClaudeCode/CLAUDE.md`,
+  Linux and WSL `/etc/claude-code/CLAUDE.md`, Windows
+  `C:\Program Files\ClaudeCode\CLAUDE.md`) that `claudeMdExcludes` cannot skip;
+  below project-level sits `./CLAUDE.local.md`, personal and gitignored.
+  Subdirectory `CLAUDE.md` files are a load-*timing* distinction, not a fifth
+  scope.
+- **"Hierarchy" does not mean override.** Every discovered file is
+  *concatenated* into context, ordered from the filesystem root down to the
+  working directory, with `CLAUDE.local.md` appended after `CLAUDE.md` within
+  each directory. Nothing shadows anything, so two contradicting files are
+  both in context and Claude may follow either. The fix is to remove the
+  contradiction, not to rely on precedence.
+- **`@import` does not save context.** Imported files are expanded at launch,
+  so a 400-line `CLAUDE.md` split into four imports is still 400 lines in the
+  window — the docs say so directly. What does save context is lazy loading: a
+  subdirectory `CLAUDE.md` (loads when Claude reads a file there) or a
+  `paths:`-scoped rule. The exam's per-package `@import` skill is real; the
+  saving comes from the package file being in a subdirectory, not from the
+  import.
+- **`/memory` lists locations; `/context` shows what loaded.** `/memory`
+  enumerates memory file locations across user and project scope — including
+  entries for files that do not exist yet — and opens them for editing. The
+  docs point at `/context` and its "Memory files" list to confirm a file
+  actually loaded this session. Give `/memory` as the exam answer, and reach
+  for `/context` when the real question is "did this file load?". The
+  `InstructionsLoaded` hook logs which files loaded and why, which is the tool
+  for debugging path-scoped rules.
+
+Confirmed as written:
+
+- User-level `~/.claude/CLAUDE.md` is yours alone and is not shared with
+  teammates through version control — the canonical cause of "it works for me".
+- `@path/to/import` takes relative or absolute paths, resolves relative paths
+  against the *importing file* rather than the working directory, recurses to a
+  maximum of **four hops**, and skips Markdown code spans and fenced blocks, so
+  `` `@README` `` in backticks stays literal text. An import resolving outside
+  the working directory is an *external* import and prompts for approval once
+  per project.
+- `.claude/rules/` is real: all `.md` files are discovered recursively, a rule
+  without `paths:` frontmatter loads at launch with the same priority as
+  `.claude/CLAUDE.md`, and a rule with `paths:` globs loads only when Claude
+  reads a matching file. `~/.claude/rules/` is the user-level equivalent.
+
+Two size numbers worth memorizing: the docs target **under 200 lines** per
+`CLAUDE.md`, and a file over **4 MiB** is skipped entirely.
+
+Also worth knowing, though outside what 3.1 asks: a repository's `AGENTS.md`
+can stand in for `CLAUDE.md`, and by default Claude reads it *only* when there
+is no `CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it.
+`~/.claude/CLAUDE.md`, the managed file, and `.claude/rules/` do not count for
+that check.
 
 Model IDs live in `src/shared/config.ts` (`claude-sonnet-5` by default;
 `claude-haiku-4-5-20251001` exported as the cheap option for subagents).

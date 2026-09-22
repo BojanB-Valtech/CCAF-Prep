@@ -14,6 +14,7 @@ npm run typecheck        # tsc --noEmit — the only check in the repo (no tests
 npm run d1:loop          # and d1:coordinator, d1:subagents, d1:workflows,
                          # d1:hooks, d1:decomposition, d1:sessions
 npm run d2:tools         # and d2:errors, d2:distribution, d2:mcp, d2:builtins
+npm run d3:memory        # CLAUDE.md hierarchy, @import, .claude/rules/
 ```
 
 No build step (`noEmit: true`); everything runs directly under `tsx`.
@@ -35,7 +36,7 @@ TypeScript: ESM only (`"type": "module"`), so relative imports carry a `.js` ext
 
 ## Fact-checking is part of the work
 
-These files are study material, so a wrong claim in a comment is a defect on the same level as a wrong type. Two claims in the Domain 2 source notes were wrong and are corrected in the code and in the README's Domain 2 notes (credential blocking is a fixed name list, not a TOKEN/SECRET/KEY substring rule; there are three MCP config scopes, not two; there are four `tool_choice` variants, not three). When writing or editing a domain file:
+These files are study material, so a wrong claim in a comment is a defect on the same level as a wrong type. Two claims in the Domain 2 source notes were wrong and are corrected in the code and in the README's Domain 2 notes (credential blocking is a fixed name list, not a TOKEN/SECRET/KEY substring rule; there are three MCP config scopes, not two; there are four `tool_choice` variants, not three). Domain 3's notes needed the same treatment (four memory scopes, not three; memory files concatenate rather than override; `@import` does not reduce context; `/context` rather than `/memory` is what shows a file loaded). When writing or editing a domain file:
 
 - Verify protocol and SDK claims against a primary source — `node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts`, `modelcontextprotocol.io/specification/...`, or `code.claude.com/docs/...` — not against recall.
 - Record what you checked in the README's per-domain "Verified behaviour notes", including the claims that turned out to be right.
