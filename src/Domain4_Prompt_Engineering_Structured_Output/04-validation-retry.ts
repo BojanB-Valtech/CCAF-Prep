@@ -25,6 +25,12 @@
  * constraints at all. So every check below is application code by necessity,
  * not by preference.
  *
+ * Pydantic, named in the exam's Technologies list, is this same pattern in
+ * Python: schema validation catches shape errors, a validator function
+ * catches semantic ones, and a caught error feeds a retry. This file is
+ * TypeScript, so it's the validators/retry-message-builder below doing
+ * Pydantic's job rather than the library itself.
+ *
  * The validators, the retry-message builder and the futility classifier are
  * deterministic and always run. The live self-correction round trip at the end
  * needs a key.
