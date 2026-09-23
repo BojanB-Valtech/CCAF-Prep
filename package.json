@@ -16,6 +16,15 @@
     "d2:distribution": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/03-tool-distribution.ts",
     "d2:mcp": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/04-mcp-integration.ts",
     "d2:builtins": "tsx --env-file-if-exists=.env src/Domain2_Tool_Design_MCP_Integration/05-builtin-tools.ts",
+    "d4:criteria": "tsx --env-file-if-exists=.env src/Domain4_Prompt_Engineering_Structured_Output/01-explicit-criteria.ts",
+    "d4:fewshot": "tsx --env-file-if-exists=.env src/Domain4_Prompt_Engineering_Structured_Output/02-few-shot-examples.ts",
+    "d4:structured": "tsx --env-file-if-exists=.env src/Domain4_Prompt_Engineering_Structured_Output/03-structured-output.ts",
+    "d4:validation": "tsx --env-file-if-exists=.env src/Domain4_Prompt_Engineering_Structured_Output/04-validation-retry.ts",
+    "d4:batch": "tsx --env-file-if-exists=.env src/Domain4_Prompt_Engineering_Structured_Output/05-batch-processing.ts",
+    "d4:review": "tsx --env-file-if-exists=.env src/Domain4_Prompt_Engineering_Structured_Output/06-multi-instance-review.ts",
+    "d5:context": "tsx --env-file-if-exists=.env src/Domain5_ContextManagement_Reliability/01-context-preservation.ts",
+    "d5:errors": "tsx --env-file-if-exists=.env src/Domain5_ContextManagement_Reliability/03-error-propagation.ts",
+    "d5:provenance": "tsx --env-file-if-exists=.env src/Domain5_ContextManagement_Reliability/06-provenance-synthesis.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

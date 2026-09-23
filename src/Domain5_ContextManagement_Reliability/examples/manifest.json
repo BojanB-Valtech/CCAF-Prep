@@ -1,0 +1,27 @@
+{
+  "_comment": "Inert sample: shape of a crash-recovery manifest for a multi-phase exploration session. The coordinator reads this file on resume before loading any individual finding file.",
+  "session": "refund-flow-audit-2026-03-03",
+  "phases": [
+    {
+      "phase": "1-entry-points",
+      "status": "complete",
+      "agent": "explore-subagent-1",
+      "findingsFile": "scratchpad/phase1-entry-points.md",
+      "summary": "3 HTTP entry points into the refund flow, all routed through RefundService.process"
+    },
+    {
+      "phase": "2-call-chain",
+      "status": "complete",
+      "agent": "explore-subagent-2",
+      "findingsFile": "scratchpad/phase2-call-chain.md",
+      "summary": "Full call chain traced to PaymentGateway.reverse and InventoryService.restock"
+    },
+    {
+      "phase": "3-error-handling",
+      "status": "in-progress",
+      "agent": "explore-subagent-3",
+      "findingsFile": "scratchpad/phase3-error-handling.md",
+      "summary": "Not yet started: does restock roll back if reverse() throws?"
+    }
+  ]
+}

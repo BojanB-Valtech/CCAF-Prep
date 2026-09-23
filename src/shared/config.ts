@@ -1,5 +1,5 @@
 /**
- * Shared client + model configuration for the Domain 1 examples.
+ * Shared client + model configuration for every domain's examples.
  *
  * Model IDs live here so a single edit switches every example. The Claude 5
  * family is current; `claude-haiku-4-5-20251001` is the cheap option for

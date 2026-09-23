@@ -39,7 +39,7 @@ TypeScript: ESM only (`"type": "module"`), so relative imports carry a `.js` ext
 
 ## Fact-checking is part of the work
 
-These files are study material, so a wrong claim in a comment is a defect on the same level as a wrong type. Two claims in the Domain 2 source notes were wrong and are corrected in the code and in the README's Domain 2 notes (credential blocking is a fixed name list, not a TOKEN/SECRET/KEY substring rule; there are three MCP config scopes, not two; there are four `tool_choice` variants, not three). Domain 3's notes needed the same treatment (four memory scopes, not three; memory files concatenate rather than override; `@import` does not reduce context; `/context` rather than `/memory` is what shows a file loaded). When writing or editing a domain file:
+These files are study material, so a wrong claim in a comment is a defect on the same level as a wrong type. Two claims in the Domain 2 source notes were wrong and are corrected in the code and in the README's Domain 2 notes (credential blocking is a fixed name list, not a TOKEN/SECRET/KEY substring rule; there are three MCP config scopes, not two; there are four `tool_choice` variants, not three). Domain 3's notes needed the same treatment (four memory scopes, not three; memory files concatenate rather than override; `@import` does not reduce context; `/context` rather than `/memory` is what shows a file loaded). Domain 4's needed two qualifications (tool use is still the exam's answer for guaranteed-schema output, but `output_config.format` and `Tool.strict` are the current instruments; the batch API does accept `tools` — what it cannot do is run the tool loop inside one request). When writing or editing a domain file:
 
 - Verify protocol and SDK claims against a primary source — `node_modules/@anthropic-ai/claude-agent-sdk/sdk.d.ts`, `modelcontextprotocol.io/specification/...`, or `code.claude.com/docs/...` — not against recall.
 - Record what you checked in the README's per-domain "Verified behaviour notes", including the claims that turned out to be right.
@@ -49,7 +49,7 @@ These files are study material, so a wrong claim in a comment is a defect on the
 
 Both are used in this repo and should not be conflated:
 
-- **`@anthropic-ai/sdk`** (`client.messages.create`) — raw Messages API. Needs `ANTHROPIC_API_KEY` (copy `.env.example` → `.env`; scripts pass `--env-file-if-exists=.env`). Used by 1.1, 1.2, 1.4, 1.6, and the optional live routing experiment in 2.1.
+- **`@anthropic-ai/sdk`** (`client.messages.create`) — raw Messages API. Needs `ANTHROPIC_API_KEY` (copy `.env.example` → `.env`; scripts pass `--env-file-if-exists=.env`). Used by 1.1, 1.2, 1.4, 1.6, the optional live routing experiment in 2.1, and Domain 4 (4.3 throughout; the live sections of 4.4 and 4.6).
 - **`@anthropic-ai/claude-agent-sdk`** (`query()`, `AgentDefinition`, hooks, `resume`/`forkSession`) — runs on the existing Claude Code login, **no API key**. Used by 1.3, 1.5, 1.7.
 
 ## SDK facts verified against the installed 0.3.278

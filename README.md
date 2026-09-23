@@ -2,14 +2,14 @@
 
 Study material for the exam's task statements, one file per statement, each
 labeled with the "Knowledge tested" / "Skills tested" notes from the exam guide.
-Domains 1 and 2 are runnable, heavily annotated TypeScript; Domain 3 is prose
-with diagrams and inert sample config, because configuring Claude Code has no
-API behaviour to observe. Claims about SDK and protocol behaviour are verified
-against the installed SDK and the published specs, and the corrections are
-recorded below.
+Domains 1, 2, 4 and half of Domain 5 are runnable, heavily annotated TypeScript;
+Domains 3 and the rest of Domain 5 are prose with diagrams and inert sample
+config, because configuring Claude Code and designing judgment-based workflows
+have no API behaviour to observe. Claims about SDK and protocol behaviour are
+verified against the installed SDK and the published specs, and the
+corrections are recorded below.
 
-**Coverage is partial: 18 of the exam's 30 task statements.** Domains 4 and 5
-are not written yet — see the blueprint below.
+**Coverage: all 30 of the exam's task statements.**
 
 ## Setup
 
@@ -34,6 +34,17 @@ npm run d2:errors          # 2.2  structured MCP error responses
 npm run d2:distribution    # 2.3  scoped tool access, tool_choice            [API key, partly]
 npm run d2:mcp             # 2.4  server scoping, ${VAR} expansion, resources
 npm run d2:builtins        # 2.5  Grep/Glob/Read/Write/Edit selection
+
+npm run d4:criteria        # 4.1  explicit criteria, severity rubrics, precision
+npm run d4:fewshot         # 4.2  few-shot sets for ambiguity and format
+npm run d4:structured      # 4.3  tool_use schemas, tool_choice for extraction  [API key]
+npm run d4:validation      # 4.4  semantic validation, retry with error feedback [API key, partly]
+npm run d4:batch           # 4.5  batch routing, submission cadence, triage
+npm run d4:review          # 4.6  independent review instances, multi-pass      [API key, partly]
+
+npm run d5:context         # 5.1  case-facts block, tool-output trimming, position effects
+npm run d5:errors          # 5.3  structured error context, coordinator recovery decisions
+npm run d5:provenance      # 5.6  claim-source mappings, conflict annotation, temporal dates
 
 npm run typecheck
 ```
@@ -68,17 +79,14 @@ trusting the numbers.
 | 1 | Agentic Architecture & Orchestration | 27% | 1.1–1.7 | yes |
 | 2 | Tool Design & MCP Integration | 18% | 2.1–2.5 | yes |
 | 3 | Claude Code Configuration & Workflows | 20% | 3.1–3.6 | yes |
-| 4 | Prompt Engineering & Structured Output | 20% | 4.1–4.6 | **not yet** |
-| 5 | Context Management & Reliability | 15% | 5.1–5.6 | **not yet** |
+| 4 | Prompt Engineering & Structured Output | 20% | 4.1–4.6 | yes |
+| 5 | Context Management & Reliability | 15% | 5.1–5.6 | yes |
 
-The two uncovered domains are **35% of the exam**, so this repo is not a
-sufficient revision source on its own yet. When they are added, Domain 4 is
-code-demonstrable throughout (`tool_use` with JSON schemas, `tool_choice`
-forcing, retry-with-error-feedback, the Message Batches API) and gets `.ts`
-files; Domain 5 splits per task statement, `.ts` where behaviour is observable
-(5.1 case-facts block, 5.3 structured error propagation, 5.6 claim-source
-provenance) and `.md` where the material is judgement (5.2 escalation triggers,
-5.4 large-codebase exploration, 5.5 confidence calibration).
+All five domains are covered. Domain 5 splits per task statement the same way
+Domain 3 does: `.ts` where behaviour is observable (5.1 case-facts block, 5.3
+structured error propagation, 5.6 claim-source provenance) and `.md` where the
+material is judgement (5.2 escalation triggers, 5.4 large-codebase exploration,
+5.5 confidence calibration).
 
 ## Layout
 
@@ -132,6 +140,49 @@ will get `.ts` files in this same directory.
 | `06-cicd-integration.md` | 3.6 | `-p` mechanics, exit codes and permission modes for unattended runs; `--output-format json` + `--json-schema` and the `structured_output` field; the `--bare` vs. CLAUDE.md tension; why a second instance reviews better; avoiding duplicate findings and duplicate tests |
 | `examples/` | 3.1–3.6 | A worked CLAUDE.md split with four rule files and a lazy subdirectory file; a project-scoped command; two skills showing `context: fork`, `disallowed-tools`, and named arguments; six rule files covering unconditional, subtree, and cross-directory `paths:` scoping; an annotated `settings.json` for plan-mode defaults; three prompt patterns; a CI review script with a findings JSON Schema and a reference GitHub Actions workflow |
 
+### Domain 4 — Prompt Engineering & Structured Output
+
+`src/Domain4_Prompt_Engineering_Structured_Output/`
+
+Back to TypeScript: every statement here has behaviour you can watch. Four of
+the six run fully offline — criteria audits, few-shot prompt construction,
+semantic validators, and batch routing arithmetic are deterministic, so they
+double as a smoke test. 4.5 deliberately submits no batch: a real one costs
+money and may take a day, which makes it useless as a check, so `submitBatch`
+is exported for a scratch file instead.
+
+| File | Task | What it demonstrates |
+| --- | --- | --- |
+| `01-explicit-criteria.ts` | 4.1 | Four vague criteria rewritten as decidable ones, with an audit that scores the difference mechanically; report/skip scope vs. a confidence threshold; a severity rubric anchored by a code snippet per level; per-category precision, and why an aggregate of 0.70 hides a category at 0.19 |
+| `02-few-shot-examples.ts` | 4.2 | Examples carrying the rejected alternative and the reasoning, not just input/output; four sets — ambiguous tool selection, `location/issue/severity/suggested_fix` format, acceptable pattern vs. genuine issue, varied document structures; an example-set audit that separates defects from notes; the 2–4 / 2–3 / 3–5 count discrepancy |
+| `03-structured-output.ts` | 4.3 | An extraction tool whose `input_schema` is the output contract; nullable fields, `unclear`/`other` + detail, and `calculated_total` beside `stated_total`; `tool_choice: "any"` across two schemas when the document type is unknown, and why `auto` needs a no-tool_use branch; normalization rules alongside the schema; `strict` and `output_config.format` as the newer route |
+| `04-validation-retry.ts` | 4.4 | The semantic errors a schema cannot express, and why; validators for totals, field placement and declared source conflicts; a retry carrying document + failed extraction + specific errors; a futility classifier for information absent from the source; `detected_pattern` rollups that locate the noisy construct inside a noisy category |
+| `05-batch-processing.ts` | 4.5 | Routing by latency tolerance, blocking, and whether a tool loop is needed; the 30h SLA → 4h cadence arithmetic; `custom_id` correlation and the resubmit-by-position anti-pattern; triage across all four result outcomes, chunking the oversized one; sampling before committing volume |
+| `06-multi-instance-review.ts` | 4.6 | Self-review and independent review as two `messages` arrays, printed side by side; per-file local passes plus an integration pass over import-linked files, with contained clusters dropped; confidence reported per finding and routed in code; cross-pass conflicts surfaced rather than silently resolved |
+| `index.ts` | — | Re-exports everything |
+
+### Domain 5 — Context Management & Reliability
+
+`src/Domain5_ContextManagement_Reliability/`
+
+Half TypeScript, half prose, same split logic as Domain 3: 5.1, 5.3 and 5.6
+each have a heuristic you can run and observe, so they're `.ts`; 5.2, 5.4 and
+5.5 are judgment calls about escalation, exploration workflow and review
+process with no API behaviour underneath, so they're `.md`. All three `.ts`
+files are deterministic and offline — no `ANTHROPIC_API_KEY` needed, and they
+double as a smoke test the same way Domain 4's offline files do.
+
+| File | Task | What it demonstrates |
+| --- | --- | --- |
+| `01-context-preservation.ts` | 5.1 | A case-facts block extracted and merged outside summarized history; trimming a 40-field order lookup down to the 5 fields a return flow needs; findings-first aggregation with explicit section headers to counter "lost in the middle"; a metadata-completeness check for subagent findings |
+| `02-escalation-ambiguity.md` | 5.2 | The three legitimate escalation triggers vs. "seems complex"; immediate escalation on an explicit request vs. offering to resolve first; why sentiment and self-reported confidence are bad complexity proxies; policy gap vs. policy exception; asking for an identifier instead of guessing on multiple matches |
+| `03-error-propagation.ts` | 5.3 | A structured subagent report (failure type, attempted query, partial results, alternatives); local retry absorbing transient failures before they reach the coordinator; access failure vs. valid empty result as distinct outcomes; a coordinator recovery decision per failure type; coverage-annotated synthesis marking gaps |
+| `04-codebase-exploration.md` | 5.4 | Context degradation into "typical patterns" over long exploration sessions; scratchpad files that survive dilution; subagent delegation isolating verbose search output; summarizing between exploration phases; a crash-recovery manifest pattern; when to reach for `/compact` |
+| `05-human-review-calibration.md` | 5.5 | A 97% aggregate hiding a 61%-accurate document segment; validating by document type and field before cutting review; stratified sampling of high-confidence extractions, weighted toward rarer segments; calibrating field-level confidence against a labeled set; routing order for finite reviewer capacity |
+| `06-provenance-synthesis.ts` | 5.6 | Claim-source mappings (source, excerpt, collection date) kept intact through a merge instead of flattened; conflicting values annotated with both sources rather than one chosen; a heuristic distinguishing "sources disagree" from "values moved over time"; a report split into established vs. contested findings; per-content-type rendering (table / prose / list) |
+| `index.ts` | — | Re-exports the three `.ts` files |
+| `examples/` | 5.2, 5.4 | A system-prompt escalation-criteria fragment with paired escalate/resolve examples; a sample crash-recovery manifest |
+
 ### Shared
 
 `src/shared/`
@@ -143,9 +194,9 @@ will get `.ts` files in this same directory.
 
 Two SDKs are used side by side: `@anthropic-ai/sdk` (raw Messages API, needs
 `ANTHROPIC_API_KEY`) for the hand-rolled loop, coordinator and decomposition
-examples, and `@anthropic-ai/claude-agent-sdk` (`query()`, hooks,
-`resume`/`forkSession`) for 1.3/1.5/1.7, which runs on your existing Claude
-Code login with no API key.
+examples and for all of Domain 4's live sections, and
+`@anthropic-ai/claude-agent-sdk` (`query()`, hooks, `resume`/`forkSession`) for
+1.3/1.5/1.7, which runs on your existing Claude Code login with no API key.
 
 ## Verified behaviour notes — Domain 1 (SDK 0.3.278)
 
@@ -529,5 +580,171 @@ is no `CLAUDE.md` or `CLAUDE.local.md` in the working directory or above it.
 `~/.claude/CLAUDE.md`, the managed file, and `.claude/rules/` do not count for
 that check.
 
+## Verified behaviour notes — Domain 4
+
+Checked against the installed `@anthropic-ai/sdk` type definitions
+(`resources/messages/messages.d.ts`, `resources/messages/batches.d.ts`) and the
+Message Batches and tool-use documentation. Two of this domain's source notes
+need qualifying and one is incomplete; the rest hold.
+
+### Task 4.1
+
+Nothing here is an API claim — the task statement is entirely about prompt
+content, and the file is offline for that reason. Worth recording anyway: the
+"disable the noisy category" advice is a *product* decision the exam states as
+fact, and the repo's implementation of it (`withCategoriesDisabled`) removes
+the category from the prompt rather than post-filtering its findings. Those are
+not equivalent: post-filtering still pays for the tokens and still leaves the
+category in the model's picture of what it is looking for.
+
+Adjacent, not asked by 4.1: per-category precision is the same measurement
+4.4's `detected_pattern` rollup refines. Category precision tells you *which
+category* to disable; the pattern rollup tells you which clause to add so you
+can re-enable it.
+
+### Task 4.2
+
+The statement's example counts disagree with the other sources in this repo and
+with the docs, so all three are recorded rather than reconciled:
+
+- **4.2 says 2–4 examples, task 3.5 says 2–3, and the prompt-engineering docs
+  say 3–5.** Three or four satisfies every one of them. The count is the least
+  important property — a set of four that never shows the ambiguous case
+  teaches less than a set of two that does.
+
+Confirmed as written: examples are the effective lever when detailed
+instructions still produce inconsistent formatting; examples that name the
+rejected alternative generalize to novel inputs rather than matching the listed
+ones; a negative example (the acceptable pattern that must *not* be flagged) is
+what actually reduces false positives.
+
+Adjacent, not asked by 4.2: the SDK's `Tool` type has an `input_examples?:
+Array<Record<string, unknown>>` field — sample tool calls attached to the tool
+definition itself, which is a second place few-shot examples can live when the
+target is tool-argument formatting rather than prose output.
+
+### Task 4.3
+
+Two corrections:
+
+- **`tool_choice` has four variants, not three.** `ToolChoice = ToolChoiceAuto
+  | ToolChoiceAny | ToolChoiceTool | ToolChoiceNone` (`messages.d.ts:2534`).
+  The task statement names `auto`, `any` and forced-by-name; `none` is the one
+  it leaves out. Any of the four also accepts `disable_parallel_tool_use`. This
+  is the same correction already recorded for 2.3.
+- **Tool use is no longer the only guaranteed-schema route, though it is still
+  the exam's answer.** The SDK exposes `OutputConfig.format` as
+  `JSONOutputFormat` (`{ type: "json_schema", schema }`) — a schema for the
+  response itself, with no tool to invent — and `Tool.strict?: boolean`,
+  documented as "When true, guarantees schema validation on tool names and
+  inputs". **Answer "tool use with a JSON schema" on the exam**; it is the
+  intended answer and still works exactly as described. Reach for structured
+  outputs in new code.
+
+Confirmed as written: `auto` really can return text instead of a tool call, so
+the no-`tool_use` branch is required rather than defensive; `any` guarantees a
+call while leaving the schema choice to the model, which makes the choice
+readable as a classification; forcing a named tool guarantees which extraction
+runs; nullable fields are what stop a required field from being filled with a
+plausible invention; `enum` plus `"other"` + detail keeps extensible categories
+from collapsing into the nearest listed value.
+
+Adjacent, not asked by 4.3: the structured-output schema dialect is a subset of
+JSON Schema — no recursion, no `minimum`/`maximum`/`multipleOf`, no
+`minLength`/`maxLength`, and `additionalProperties` must be `false`. That
+subset is the structural reason 4.4 exists.
+
+### Task 4.4
+
+Confirmed as written, and sharpened by the dialect limits above: strict schemas
+eliminate syntax errors and cannot touch semantic ones, because arithmetic and
+cross-field consistency **cannot be expressed in the schema at all**. The
+`calculated_total` / `stated_total` pattern works precisely because two
+independently produced numbers can be compared by code, where "check your
+arithmetic" cannot be. Retry-with-error-feedback needs all three inputs the
+statement lists (original document, failed extraction, specific errors), and
+retries are genuinely ineffective when the information is absent from the
+source — pressing a second time converts an honest `null` into a fabrication.
+
+Adjacent, not asked by 4.4: `conflict_detected` is doing something the
+validators cannot. A totals mismatch looks identical whether the model misread
+a consistent document or read a self-inconsistent one correctly; only the model
+can distinguish those, and only if you give it a field to say so in.
+
+### Task 4.5
+
+One clarification and three numbers the statement omits:
+
+- **"The batch API does not support multi-turn tool calling within a single
+  request" is right about the loop, not about tools.** A batch request may
+  declare `tools` and the model may return a `tool_use` block — the batch
+  documentation states that all Messages API features are supported. What
+  cannot happen is execution: nothing runs the tool and feeds a `tool_result`
+  back inside one request. So single-shot schema extraction (4.3) batches
+  fine; an agentic multi-turn task does not. Answer the statement's phrasing;
+  know the mechanism.
+- **Limits the statement does not give:** up to 100,000 requests or 256 MB per
+  batch, and results are retained for 29 days.
+- **`MessageBatchResult` is a four-member union** — `succeeded | errored |
+  canceled | expired` (`batches.d.ts`). Triage has to handle all four;
+  `expired` and `canceled` resubmit unchanged, `errored` does not.
+- **Results are not returned in request order.** Correlating by array position
+  silently pairs extractions with the wrong documents. `custom_id` is the only
+  correct key — which is also why it should be a resolvable document id rather
+  than `request-1`.
+
+Confirmed as written: 50% cost saving; "Batches can take up to 24 hours to
+complete" (the SDK's own wording on `create`), with no latency SLA; batch is
+right for non-blocking latency-tolerant work and wrong for anything that
+blocks a merge; the SLA arithmetic works as the statement frames it — a 30-hour
+SLA against a 24-hour worst case leaves 6 hours of queue budget, and holding 2
+back for one resubmission round gives a 4-hour submission interval.
+
+### Task 4.6
+
+No API surface to verify — "an independent instance" is a `messages` array that
+omits the generation transcript, which is a construction rather than a feature.
+Recorded because it is easy to overstate: there is no isolation primitive
+involved, and nothing prevents the reviewer's own context from being polluted
+if you tell it who wrote the code or why.
+
+Confirmed as written: self-review in the generating session carries the
+reasoning that produced the code, and neither a "review critically"
+instruction nor more thinking removes it, because it is in the prompt either
+way; splitting a large review into per-file local passes plus cross-file
+integration passes avoids both attention dilution and the contradictory
+findings that come from each file being judged against a different implicit
+whole.
+
+Adjacent, not asked by 4.6: per-finding confidence is the inverse of the
+pattern 4.1 rejects. "Only report high-confidence findings" makes the model
+drop findings against a threshold it was never given; reporting confidence
+*alongside* every finding keeps them all and moves the threshold into code,
+where it is visible and can be tuned against later dismissals.
+
 Model IDs live in `src/shared/config.ts` (`claude-sonnet-5` by default;
 `claude-haiku-4-5-20251001` exported as the cheap option for subagents).
+
+## Verified behaviour notes — Domain 5
+
+Domain 5's task statements describe context-management and workflow-design
+technique, not SDK surface, so there's little protocol behaviour to check
+against a spec here — most of what would be "verified" for Domains 1–4 is
+instead a judgment call the exam guide itself states as the answer. Two
+things worth recording rather than correcting:
+
+- **`/compact` (referenced in 5.4) is a real Claude Code command**, distinct
+  from `/memory` and `/context` covered in Domain 3's 3.1 notes — `/context`
+  shows what's currently loaded, `/compact` reduces it. Confirmed against
+  `code.claude.com/docs`; not re-litigated here since 3.1 already covers the
+  neighbouring `/memory` vs. `/context` distinction in depth.
+- **The "Agent" spawn-tool naming from Domain 1's notes carries over
+  unchanged** — 5.3 and 5.4 both talk about a coordinator dispatching to
+  subagents, and that's the same `Agent` tool_use block (not `"Task"`)
+  measured in Domain 1, not a separate mechanism specific to this domain.
+
+Nothing in 5.1's case-facts/trimming/position-effect material, 5.2's
+escalation criteria, 5.5's calibration/sampling method, or 5.6's
+claim-source-mapping structure makes a claim about SDK or protocol behaviour
+that needed checking against a primary source — they're general LLM-context
+and process-design technique, confirmed as written from the exam guide.
